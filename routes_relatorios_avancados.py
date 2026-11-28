@@ -16,8 +16,8 @@ from extensions import app, login_required, _get_dados_cache, _agora
 @app.route("/relatorios/avancados")
 @login_required
 def relatorios_avancados():
-    """Lista os relatórios disponíveis."""
-    return render_template("relatorios_avancados.html")
+    """Redireciona para /relatorios (abas unificadas)."""
+    return redirect(url_for("relatorios"))
 
 
 @app.route("/relatorios/avancados/<tipo>")
