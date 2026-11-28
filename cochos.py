@@ -312,6 +312,7 @@ def calcular_situacao_cochos(df_cochos, df_visitas, df_movimentos=None) -> Dict[
             "estado": estado,
             "consumo_dia_kg": round(consumo_dia, 2),
             "consumo_g_cab_dia": round(g_cab_dia, 1) if g_cab_dia > 0 else None,
+            "cabecas_atendidas": int(n_animais or cabecas_ultima_leitura or 0),
             "dias_restantes": dias_restantes,
             "ultima_salga": ultima_salga.strftime("%Y-%m-%d") if ultima_salga else None,
             "proxima_salga_estimada": proxima_salga

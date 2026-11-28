@@ -19,6 +19,12 @@
     <span>Resultado negativo: {{ r.resultado_realizado | brl }} (ROI {{ r.roi_realizado | pct }})</span>
   </div>
   {% endif %}
+  {% if r.ticket_medio is not none and r.break_even is not none and r.ticket_medio < r.break_even %}
+  <div class="alerta alerta-critico">
+    <span class="alerta-icon">⚠️</span>
+    <span>Você está vendendo abaixo do custo. Suba o preço mínimo para {{ r.break_even | brl }}.</span>
+  </div>
+  {% endif %}
 
   <!-- KPIs Principais -->
   <div class="secao">

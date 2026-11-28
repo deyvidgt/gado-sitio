@@ -343,6 +343,12 @@ def dashboard():
         rebanho_est["peso_pesado"]  = peso_pesado
         rebanho_est["rendimento"]   = rendimento
         rebanho_est["preco_arroba"] = preco_arroba
+        # Explicación automática para resultados negativos
+        if rebanho_est.get("lucro_pot", 0) < 0:
+            rebanho_est["explicacao"] = (
+                f"Por que está negativo? Capital investido {rebanho_est.get('capital_imob', 0):,.2f} vs "
+                f"Valor atual do rebanho {rebanho_est.get('valor_total', 0):,.2f}"
+            ).replace(",", "X").replace(".", ",").replace("X", ".")
 
     from insumos import previsao_todos
     insumos = previsao_todos(dados["Visitas"], dados["Gastos"], _agora())

@@ -151,9 +151,8 @@ def financeiro():
     r = _get_resumo_cache()  # resumo geral
     membros_dict = _get_membros_cache()
 
-    # Calcular resultado por membro
-    from calculos import calcular_todos_membros
-    r_membros = calcular_todos_membros(dados["Compras"], dados["Gastos"], dados["Vendas"], dados["Manejo"])
+    # Fonte única: o mesmo resultado usado pelo Dashboard, Resultado e Relatórios.
+    r_membros = membros_dict
     estoque_membros = calcular_estoque_por_membro(
         dados["Compras"], dados["Vendas"], dados["Manejo"]
     )

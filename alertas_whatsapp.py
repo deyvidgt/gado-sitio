@@ -844,9 +844,9 @@ def avisar_manejo(tipo: str, qtd: int, brincos: str = "", de: str = "", descrica
         return False
 
 
-def enviar_avisos_pendentes(agora: datetime | None = None) -> int:
+def enviar_avisos_pendentes(momento: datetime | None = None) -> int:
     """Processa a fila atomicamente; destinatários com falha ficam para nova tentativa."""
-    agora = agora or agora()
+    momento = momento or agora()
     caminho = _pendentes_path()
     meu = caminho.with_name(f"avisos_enviando_{os.getpid()}_{uuid.uuid4().hex}.json")
     with _trava_fila():
@@ -881,7 +881,7 @@ def enviar_avisos_pendentes(agora: datetime | None = None) -> int:
         ultima = item.get("ultima_tentativa")
         if ultima:
             try:
-                if agora - datetime.fromisoformat(ultima) < timedelta(minutes=15):
+                if momento - datetime.fromisoformat(ultima) < timedelta(minutes=15):
                     retentar.append(item)
                     continue
             except (TypeError, ValueError):
@@ -899,7 +899,7 @@ def enviar_avisos_pendentes(agora: datetime | None = None) -> int:
                 pendente = dict(item)
                 pendente["destinatarios"] = resultado["falhas"]
                 pendente["tentativas"] = int(pendente.get("tentativas", 0)) + 1
-                pendente["ultima_tentativa"] = agora.isoformat(timespec="seconds")
+                pendente["ultima_tentativa"] = momento.isoformat(timespec="seconds")
                 retentar.append(pendente)
             elif resultado["elegiveis"] == 0:
                 logging.warning("Aviso WhatsApp sem destinatários configurados ou habilitados; descartado.")

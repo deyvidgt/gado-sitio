@@ -10,7 +10,7 @@
 <div class="card">
   <h3>Registrar aplicação</h3>
   {% if pastos %}
-  <form method="post" action="{{ url_for('aplicacoes_pastos') }}">
+  <form id="form-aplicacao" method="post" action="{{ url_for('aplicacoes_pastos') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="form-grid">
       <div class="form-group">
@@ -106,6 +106,7 @@
   </div>
   {% else %}
   <p class="muted">Nenhuma aplicação registrada ainda.</p>
+  <a class="btn btn-primary" href="#form-aplicacao">Registrar 1ª Aplicação</a>
   {% endif %}
 </div>
 {% endblock %}

@@ -569,6 +569,50 @@ def _produtos_sugeridos(usados: dict) -> dict:
             for t in TIPOS_COM_PRODUTO}
 
 
+def _sincronizar_manejo_para_doencas(f, brincos_refs):
+    """Replica manejo sanitário em Tratamentos sem duplicar lançamento equivalente."""
+    tipo = f.get("tipo", "")
+    if tipo not in ("Tratamento Veterinário", "Vacinação"):
+        return
+    try:
+        from db import carregar_aba
+        descricao = f.get("descricao", "").strip()
+        medicamento = _produto_do_form(f) or ""
+        vaca_id = ""
+        if brincos_refs:
+            import re as _re
+            m = _re.search(r"#(A\d+)", brincos_refs)
+            if m:
+                vaca_id = m.group(1)
+        data = f.get("data") or _agora().strftime("%d/%m/%Y")
+        existentes = carregar_aba("Tratamentos")
+        if not existentes.empty:
+            iguais = (
+                existentes.get("ID Animal", "").astype(str).eq(vaca_id)
+                & existentes.get("Data", "").astype(str).eq(str(data))
+                & existentes.get("Tipo Doença", "").astype(str).eq(tipo)
+                & existentes.get("Medicamento", "").astype(str).eq(medicamento)
+            )
+            if iguais.any():
+                return
+        salvar_linha("Tratamentos", [
+            vaca_id,
+            data,
+            "",  # Brinco (opcional)
+            tipo,  # Tipo Doença
+            descricao,  # Tratamento
+            medicamento,  # Medicamento
+            descricao,  # Observações
+            "Não",  # Resolvido
+            None,   # Data Resolução
+            f.get("responsavel", ""),
+            None,   # ID Envio
+            _agora().isoformat(timespec="seconds"),
+        ])
+    except Exception as e:
+        app.logger.warning(f"Falha ao sincronizar manejo com doenças: {e}")
+
+
 def _produtos_usados(df_man: pd.DataFrame) -> dict:
     """{tipo: [produtos já usados, do mais recente ao mais antigo]} — sugestões do formulário."""
     out = {t: [] for t in TIPOS_COM_PRODUTO}
@@ -633,6 +677,8 @@ def novo_manejo():
                                 f.get("descricao", "").strip(), f.get("responsavel", ""),
                                 perda_de, produto, nasc_de, form["brincos_refs"], "", "",
                                 causa_mortis, laudo, lote_id, quantidade_uso])
+        # TAREFA 5 — Sincronizar Tratamiento Veterinario / Vacunación con Doenças
+        _sincronizar_manejo_para_doencas(f, form["brincos_refs"])
         # v5.8 — coleta automática de dados para indicadores
         processar_manejo_automatico(
             tipo_manejo=f.get("tipo", ""),

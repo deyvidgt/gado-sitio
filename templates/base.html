@@ -205,9 +205,12 @@
     .drawer-link:hover {
       background: var(--bg-2);
     }
-    .drawer-link:last-child {
-      border-bottom: none;
-    }
+    .drawer-link:last-child { border-bottom: none; }
+    .nav-favoritos-title { color: var(--green-600); }
+    .nav-chevron { float:right; transition:transform .2s; }
+    .nav-group-title { cursor:pointer; }
+    .nav-group-title.nav-open .nav-chevron { transform:rotate(180deg); }
+    .drawer-link.nav-hidden { display:none; }
     /* Títulos de grupo no menu lateral (v5.17) */
     .nav-group-title {
       padding: 10px 20px 4px;
@@ -833,13 +836,17 @@
   <!-- Drawer Menu (Hidden, toggle com JS) -->
   <div id="drawer-menu" style="display:none;position:fixed;top:48px;right:0;width:280px;bottom:0;background:var(--surface);border-left:1px solid var(--bg-2);overflow-y:auto;z-index:1050;box-shadow:var(--shadow)">
     <nav style="padding:8px 0">
-      <!-- ═══ GERAL ═══ -->
-      <div class="nav-group-title">Geral</div>
-      <a href="{{ url_for('dashboard') }}" class="drawer-link">🏠 Dashboard</a>
-      <a href="{{ url_for('central_alertas') }}" class="drawer-link">🔔 Avisos & Alertas</a>
+      <!-- ═══ FAVORITOS ═══ -->
+      <div class="nav-group-title nav-favoritos-title">⭐ Favoritos</div>
+      <a href="{{ url_for('dashboard') }}" class="drawer-link nav-favorito">🏠 Dashboard</a>
+      <a href="{{ url_for('animais') }}" class="drawer-link nav-favorito">🐄 Animais</a>
+      <a href="{{ url_for('pesagem') }}" class="drawer-link nav-favorito">⚖️ Pesagem</a>
+      <a href="{{ url_for('financeiro') }}" class="drawer-link nav-favorito">💰 Financeiro</a>
+      <a href="{{ url_for('tarefas') }}" class="drawer-link nav-favorito">📋 Agenda / Tarefas</a>
+      <a href="{{ url_for('central_alertas') }}" class="drawer-link nav-favorito">🔔 Alertas</a>
 
       <!-- ═══ REBANHO & MANEJO ═══ -->
-      <div class="nav-group-title">Rebanho & Manejo</div>
+      <div class="nav-group-title">🐄 Rebanho & Manejo <span class="nav-chevron">▾</span></div>
       <a href="{{ url_for('animais') }}" class="drawer-link">🐄 Animais</a>
       <a href="{{ url_for('pesagem') }}" class="drawer-link">⚖️ Pesagem</a>
       <a href="{{ url_for('evolucao_rebanho') }}" class="drawer-link">📈 Evolução do Rebanho</a>
@@ -885,7 +892,7 @@
       <a href="{{ url_for('comparar_insumos') }}" class="drawer-link">🧂 Cotação & Preços de Insumos</a>
       <a href="{{ url_for('calculador_racao_avancado') }}" class="drawer-link">🧮 Calculador Ração</a>
       <a href="{{ url_for('dashboard_conversao') }}" class="drawer-link">📉 Conversão Alimentar</a>
-      <a href="{{ url_for('painel_indicadores') }}" class="drawer-link">📊 Índices Zootécnicos</a>
+      <a href="{{ url_for('painel_indicadores') }}" class="drawer-link">📊 Meus Índices</a>
       <!-- ═══ GENÉTICA & ENGORDA ═══ -->
       {% if modulos.genetica_confinamento %}
       <div class="nav-group-title">Genética & Engorda</div>
@@ -912,7 +919,7 @@
       <div class="nav-group-title">Financeiro & Relatórios</div>
       <a href="{{ url_for('financeiro') }}" class="drawer-link">💰 Financeiro</a>
       <a href="{{ url_for('planejamento_financeiro') }}" class="drawer-link">📅 Orçamento e contas</a>
-      <a href="{{ url_for('resultado') }}" class="drawer-link" style="font-size:13px;padding-left:28px">  📊 Resultado Membro</a>
+      <a href="{{ url_for('resultado') }}" class="drawer-link" style="font-size:13px;padding-left:28px">  📊 Lucro por Membro</a>
       <a href="{{ url_for('comparativo_anual') }}" class="drawer-link" style="font-size:13px;padding-left:28px">  📈 Comparativo Anual</a>
       <a href="{{ url_for('fluxo_caixa') }}" class="drawer-link" style="font-size:13px;padding-left:28px">  📊 Fluxo Caixa</a>
       <a href="{{ url_for('fluxo_animais') }}" class="drawer-link" style="font-size:13px;padding-left:28px">  🐄 Fluxo Animais</a>
@@ -996,6 +1003,26 @@
       globalNavTimeout = setTimeout(() => { globalNavTimeout = null; }, 600);
     }
   }, true);
+
+  // Seções do drawer: fechadas por padrão; a seção clicada alterna os links seguintes.
+  document.querySelectorAll('#drawer-menu .nav-group-title:not(.nav-favoritos-title)').forEach(title => {
+    let initial = title.nextElementSibling;
+    while (initial && !initial.classList.contains('nav-group-title') && initial.tagName !== 'HR') {
+      if (initial.classList.contains('drawer-link')) initial.classList.add('nav-hidden');
+      initial = initial.nextElementSibling;
+    }
+    title.addEventListener('click', () => {
+      let el = title.nextElementSibling;
+      const links = [];
+      while (el && !el.classList.contains('nav-group-title') && el.tagName !== 'HR') {
+        if (el.classList.contains('drawer-link')) links.push(el);
+        el = el.nextElementSibling;
+      }
+      const abrir = !title.classList.contains('nav-open');
+      title.classList.toggle('nav-open', abrir);
+      links.forEach(link => link.classList.toggle('nav-hidden', !abrir));
+    });
+  });
 
   // Close menu when link clicked + debounce against rapid clicks
   let linkClickTimeout = null;

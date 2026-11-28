@@ -33,18 +33,19 @@ def lancar_volumoso():
         tipo = str(f.get("tipo", "")).strip()
         data = f.get("data", "").strip()
         quantidade = str(f.get("quantidade", "")).strip()
+        consumo_diario = str(f.get("consumo_diario", "")).strip()
         qualidade = str(f.get("qualidade", "")).strip()
         origem = str(f.get("origem", "")).strip()
         custo = str(f.get("custo", "")).strip()
         observacao = str(f.get("observacao", "")).strip()
 
-        if not tipo or not data or not quantidade:
-            flash("Preencha Tipo, Data e Quantidade.", "error")
+        if not tipo or not data or not quantidade or not consumo_diario:
+            flash("Preencha Tipo, Data, Quantidade e Consumo Diário.", "error")
             return redirect(url_for("lancar_volumoso"))
 
         linha = [
             data, tipo, quantidade, qualidade, origem, custo, observacao,
-            "", _agora().isoformat()
+            "", _agora().isoformat(), consumo_diario
         ]
         salvar_linha("Volumosos", linha)
         flash(f"{tipo} lançado com sucesso.", "success")

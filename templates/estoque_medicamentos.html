@@ -126,15 +126,19 @@
         <td><b>{{ lote.produto }}</b></td>
         <td>{{ lote.principio }}</td>
         <td>{{ lote.lote }}</td>
-        <td><b>{{ lote.saldo|br_num(3) }} {{ lote.unidade }}</b></td>
+        <td><b>{{ lote.saldo|br_num(0) }} {{ lote.unidade }}</b></td>
         <td>{{ lote.validade|data_br }}</td>
         <td>
           {% if lote.vencido %}<span class="badge badge-ruim">Vencido · descarte</span>
           {% elif lote.vence_em_breve %}<span class="badge badge-aviso">Vence em {{ lote.dias_validade }} dia(s)</span>
           {% else %}<span class="badge badge-ok">Dentro da validade</span>{% endif %}
+          {% if lote.validade and lote.entrada_em and (lote.validade - lote.entrada_em).days > 1095 %}
+            <br><span class="badge" style="background:#fff3cd; color:#856404; font-size:10px; margin-top:4px">⚠️ Lote antigo</span>
+          {% endif %}
         </td>
         <td>
           <a class="btn btn-outline btn-sm" href="{{ url_for('listar_bulas') }}">📄 Bula</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('estoque_medicamentos') }}">⚙️ Usar / Dar saída</a>
         </td>
       </tr>
       {% endfor %}
@@ -256,8 +260,8 @@
         <div style="font-size:12px;color:var(--text-3);font-weight:600">{{ m['Data'] }}</div>
       </div>
       <div class="estoque-card-detalhes">
-        <div><b>Qtd:</b> {{ m['Quantidade'] }} {{ m['Unidade'] }}</div>
-        <div><b>Obs:</b> {{ m['Observações'] or '—' }}</div>
+        <div><b>Qtd:</b> {{ m['Quantidade']|int }} frasco(s) - {{ m['Unidade'] }}</div>
+        <div><b>Obs:</b> {{ m['Observações'] }}</div>
       </div>
     </div>
     {% endfor %}

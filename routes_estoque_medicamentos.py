@@ -22,6 +22,11 @@ def estoque_medicamentos():
         principio_nome = f.get("principio", "").strip()
         lote_fab = f.get("lote", "").strip()
         try:
+            produto_nome = f.get("produto", "").strip()
+            if not produto_nome:
+                flash("O nome do produto é obrigatório.", "error")
+                return redirect(url_for("estoque_medicamentos"))
+
             estoque.registrar_movimento(
                 movimento=movimento,
                 data=f.get("data"),
@@ -64,7 +69,13 @@ def estoque_medicamentos():
     df = db.carregar_aba(estoque.ABA)
     recentes = []
     if not df.empty:
-        for registro in df.tail(20).iloc[::-1].to_dict("records"):
+        # Corrige "nan" na observação ao processar o DataFrame
+        df_recentes = df.tail(20).copy()
+        if "Observações" not in df_recentes.columns:
+            df_recentes["Observações"] = ""
+        else:
+            df_recentes["Observações"] = df_recentes["Observações"].fillna("")
+        for registro in df_recentes.iloc[::-1].to_dict("records"):
             data = registro.get("Data")
             registro["Data"] = data.strftime("%d/%m/%Y") if pd.notna(data) else ""
             quantidade = registro.get("Quantidade")

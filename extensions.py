@@ -421,6 +421,21 @@ def fmt_pct(v):
     except Exception:
         return "—"
 
+@app.template_filter("safe_text")
+def fmt_safe_text(v):
+    """Nunca muestra 'nan', 'None' o 'NaN' al usuario. Devuelve '-'' si es nulo."""
+    if v is None:
+        return "-"
+    try:
+        if pd.isna(v):
+            return "-"
+    except (TypeError, ValueError):
+        pass
+    s = str(v)
+    if s.lower() in ("nan", "none", "nat", ""):
+        return "-"
+    return s
+
 @app.template_filter("data_br")
 def fmt_data(v):
     if v is None:

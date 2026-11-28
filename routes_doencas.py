@@ -83,6 +83,9 @@ def registrar_doenca():
                 _agora().isoformat(timespec="seconds"),
             ])
 
+            # TAREFA 5 — Sincronizar Doenças para Manejo (mesma tabela Tratamentos ↔ Manejo)
+            _sincronizar_doenca_para_manejo(data, doenca, tratamento, medicamento, observacoes, vaca_id)
+
             # Calcula carência e avisa
             status = obter_status_carencia(vaca_id, "leite")
             if status['em_carencia']:
@@ -186,3 +189,19 @@ def api_resumo_carencias():
         "total_carne_em_carencia": len(animais_carne_em_carencia),
         "animais_carne": animais_carne_em_carencia,
     })
+
+
+def _sincronizar_doenca_para_manejo(data, doenca, tratamento, medicamento, observacoes, vaca_id):
+    """Replica o lançamento em Manejo sem duplicar registro equivalente."""
+    from db import carregar_aba
+    existentes = carregar_aba("Manejo")
+    if not existentes.empty:
+        mesma_data = existentes["Data"].astype(str).eq(str(data)) if "Data" in existentes else False
+        mesmo_tipo = existentes["Tipo"].astype(str).eq("Tratamento Veterinário") if "Tipo" in existentes else False
+        mesmo_produto = existentes["Produto"].astype(str).eq(str(medicamento)) if "Produto" in existentes else False
+        if (mesma_data & mesmo_tipo & mesmo_produto).any():
+            return
+    salvar_linha("Manejo", [
+        data, "Tratamento Veterinário", 1, observacoes or tratamento, "",
+        "", medicamento, "", "", "", "", "", observacoes or "", "", "",
+    ])

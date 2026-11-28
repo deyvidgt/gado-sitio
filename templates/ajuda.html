@@ -47,30 +47,20 @@
   <em>sitio santo antonio → Ajuda - passo a passo</em>.</p>
 
 <div class="card indice" id="indice">
-  <a href="#inicio">1. Primeiros passos</a>
-  <a href="#painel">2. Painel (Dashboard)</a>
-  <a href="#calendario">2b. Calendário</a>
-  <a href="#visita">3. Visita ao Sítio</a>
-  <a href="#manejo">4. Novo Manejo</a>
-  <a href="#compra">5. Nova Compra</a>
-  <a href="#gasto">6. Novo Gasto</a>
-  <a href="#venda">7. Nova Venda</a>
-  <a href="#animal">8. Animais e brincos</a>
-  <a href="#fotos">9. Fotos do animal</a>
-  <a href="#pastos">9b. Pastos e mapa</a>
-  <a href="#tarefas">9c. Tarefas do sítio</a>
-  <a href="#reproducao">9d. Reprodução</a>
-  <a href="#leite">9e. Atividade Leiteira</a>
-  <a href="#bulas">9f. Bulas e embalagens</a>
-  <a href="#ponto-corte">9g. Ponto de Corte</a>
-  <a href="#voz">10. Comando de Voz</a>
-  <a href="#lotes">10b. Lotes</a>
-  <a href="#indicadores">10c. Indicadores (Engorda, GMD, Ração, Mortalidade)</a>
-  <a href="#consultas">11. Consultas e Relatórios (PDFs Avançados)</a>
-  <a href="#ferramentas">12. Importar, Exportar e Backups</a>
-  <a href="#config">13. Configurações e Módulos</a>
-  <a href="#contas">14. Como as contas funcionam</a>
-  <a href="#problemas">15. Problemas comuns</a>
+  <strong style="grid-column:1/-1">Dia a dia</strong>
+  <a href="#inicio">1. Primeiros passos</a><a href="#painel">2. Painel</a>
+  <a href="#calendario">3. Calendário</a><a href="#visita">4. Visita ao Sítio</a>
+  <a href="#manejo">5. Novo Manejo</a><a href="#compra">6. Nova Compra</a>
+  <a href="#gasto">7. Novo Gasto</a><a href="#venda">8. Nova Venda</a>
+  <a href="#animal">9. Animais e brincos</a><a href="#fotos">10. Fotos do animal</a>
+  <a href="#pastos">11. Pastos e mapa</a><a href="#tarefas">12. Tarefas do sítio</a>
+  <a href="#reproducao">13. Reprodução</a><a href="#leite">14. Atividade Leiteira</a>
+  <a href="#bulas">15. Bulas e embalagens</a><a href="#ponto-corte">16. Ponto de Corte</a>
+  <strong style="grid-column:1/-1;margin-top:8px">Consultas e Configurações</strong>
+  <a href="#voz">17. Comando de Voz</a><a href="#lotes">18. Lotes</a>
+  <a href="#indicadores">19. Indicadores</a><a href="#consultas">20. Consultas e Relatórios</a>
+  <a href="#ferramentas">21. Importar, Exportar e Backups</a><a href="#config">22. Configurações e Módulos</a>
+  <a href="#contas">23. Como as contas funcionam</a><a href="#problemas">24. Problemas comuns</a>
 </div>
 
 <!-- ═════════════════════════════════════════════════════════════════════ -->
@@ -80,13 +70,14 @@
   <li>Abra <code>deyvidgt16.pythonanywhere.com</code> no navegador.</li>
   <li>Digite seu <strong>usuário</strong> (geane, deyvid ou nilson) e a <strong>senha</strong>.</li>
   <li>Se aparecer o aviso de <em>Caps Lock</em>, a senha está sendo digitada em maiúsculas.</li>
+  <li>Esqueceu a senha? Peça para Deyvid (administrador) usar Configurações → Usuários → Resetar senha.</li>
 </ol>
 {{ passo('p-login.png', 'Tela de login') }}
 
 <h3>Instalar no celular (fica como um aplicativo)</h3>
 <ol>
   <li>No celular, abra o site pelo <strong>Chrome</strong> e entre.</li>
-  <li>Toque em <strong>Instalar</strong> no aviso verde que aparece embaixo — ou no menu ⋮ do Chrome →
+  <li>Toque em <strong>Instalar</strong> no aviso verde. Se ele não aparecer, use o menu ⋮ do Chrome →
     <strong>Adicionar à tela inicial</strong>.</li>
   <li>Pronto: o ícone do sítio aparece junto dos outros apps.</li>
 </ol>
@@ -98,7 +89,7 @@
   <li>O 🎤 no alto abre o <a href="#voz">Comando de Voz</a> de qualquer página (exceto da página de Voz, para não confundir).</li>
   <li>A <strong>busca rápida</strong> no alto localiza animais, tarefas, manejos, compras, vendas, gastos, visitas e telas.
     Ela aceita palavras sem acento e combina mais de um termo, como <em>amarelo 21</em>. Use as setas para escolher
-    uma sugestão e <strong>Enter</strong> para abrir; <strong>Ctrl+K</strong> (ou <strong>⌘K</strong> no Mac) leva o foco à busca.</li>
+    uma sugestão e <strong>Enter</strong> para abrir. No computador, <strong>Ctrl+K</strong> leva o foco à busca; no celular, toque na barra.</li>
 </ul>
 {{ passo('c-menu.png', 'Menu aberto no celular') }}
 <a class="voltar" href="#indice">↑ voltar ao índice</a>
@@ -450,7 +441,7 @@
   <li>Abra <strong>📖 Bulas &amp; Embalagens</strong> no menu (também aparece em
     💉 Medicações e no formulário de 🩺 Doença).</li>
   <li>Toque em <strong>📄 Abrir bula</strong> ou <strong>🖼️ Ver foto</strong>.</li>
-  <li>Para adicionar ou trocar a foto da embalagem, toque em <strong>Escolher arquivo / Tirar foto</strong> — o sistema abre diretamente a câmara do telemóvel para fotografar o rótulo ou permite carregar uma imagem da galeria.</li>
+  <li>Para adicionar ou trocar a foto da embalagem, toque em <strong>Escolher arquivo / Tirar foto</strong> — o sistema abre diretamente a câmera do celular para fotografar o rótulo ou permite carregar uma imagem da galeria.</li>
   <li>Produtos sem arquivo aparecem na lista. Um administrador com o
     Google Drive configurado pode tocar em <strong>⬇️ Buscar bula oficial</strong>, escolher o produto
     e informar a URL HTTPS direta do PDF.</li>
@@ -550,7 +541,7 @@
   <li><strong>🐄 Fluxo Animais</strong>: acompanha as entradas por compras e nascimentos, as saídas por
     vendas e mortes, e o estoque acumulado desde o primeiro registro.</li>
   <li><strong>📉 Conversão Alimentar</strong>: mostra a conversão média e os alertas por animal.
-    Sem registros válidos, a média aparece como <strong>0,0</strong>.</li>
+    Sem registros válidos, a média aparece como <strong>--</strong> (sem dados).</li>
   <li><strong>🩺 Doenças &amp; Carência</strong>: toque em <strong>Registrar Novo Tratamento</strong>,
     informe o animal, o medicamento e a data. A lista mostra os animais em carência e a data de liberação.</li>
 </ul>

@@ -45,10 +45,11 @@ def estoque_por_tipo(df_volumosos):
     if df_volumosos is None or df_volumosos.empty:
         return {}
 
-    # Colunas esperadas: Data, Tipo, Quantidade, Qualidade, Origem, Custo
+    # Aceita os nomes atuais e os cabeçalhos legados.
     df = df_volumosos.copy()
     df["_data"] = df["Data"].map(_data) if "Data" in df.columns else pd.Series(dtype=object)
-    df["_qty"] = df["Quantidade"].map(_numero) if "Quantidade" in df.columns else pd.Series(dtype=float)
+    coluna_qtd = "Quantidade (kg)" if "Quantidade (kg)" in df.columns else "Quantidade"
+    df["_qty"] = df[coluna_qtd].map(_numero) if coluna_qtd in df.columns else pd.Series(dtype=float)
     df["_tipo"] = df["Tipo"].astype(str).str.strip() if "Tipo" in df.columns else pd.Series(dtype=str)
 
     linhas = df[df["_data"].notna() & df["_qty"].notna() & (df["_tipo"] != "")].copy()
@@ -98,16 +99,25 @@ def dias_faltam(tipo, hoje=None):
     if estoque <= 0:
         return None
 
-    # Consumo médio últimos 7 dias
-    inicio_7 = hoje - timedelta(days=7)
-    consumo_7 = consumo_periodo(df_cons, df_vol, inicio_7, hoje, tipo=tipo)
-    media_dia = consumo_7 / 7.0 if consumo_7 > 0 else 0
+    # Usa o consumo estimado informado na entrada; se faltar, usa o histórico.
+    media_dia = 0.0
+    if df_vol is not None and not df_vol.empty:
+        entradas = df_vol[df_vol.get("Tipo", "").astype(str).str.strip() == str(tipo).strip()]
+        coluna = "Consumo diário (kg/dia)"
+        if coluna in entradas.columns:
+            valores = entradas[coluna].map(_numero).dropna()
+            if not valores.empty:
+                media_dia = float(valores.iloc[-1])
 
     if media_dia <= 0:
-        return None  # sem consumo registrado
+        inicio_7 = hoje - timedelta(days=7)
+        consumo_7 = consumo_periodo(df_cons, df_vol, inicio_7, hoje, tipo=tipo)
+        media_dia = consumo_7 / 7.0 if consumo_7 > 0 else 0
 
-    dias = int(estoque / media_dia)
-    return dias
+    if media_dia <= 0:
+        return None
+
+    return int(estoque / media_dia)
 
 
 def situacao_volumosos(hoje=None):

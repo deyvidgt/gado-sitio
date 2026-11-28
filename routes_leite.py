@@ -1005,3 +1005,20 @@ def nutricao_leite():
                           produtos=produtos,
                           MEMBROS=MEMBROS,
                           NOMES=NOMES_MEMBROS)
+
+
+@app.route("/leite/nutricao/carregar-nrc", methods=["POST"])
+@login_required
+def carregar_nrc_padrao():
+    _validar_csrf()
+    from db import salvar_linha
+    tabela = [
+        ["Novilha em recria", "Proteína Bruta", "12.0", "%", "NRC 2016", "2026-11-28", "", "Sim"],
+        ["Novilha em recria", "Energia (NDT)", "65.0", "%", "NRC 2016", "2026-11-28", "", "Sim"],
+        ["Boi em engorda", "Proteína Bruta", "11.0", "%", "NRC 2016", "2026-11-28", "", "Sim"],
+        ["Boi em engorda", "Energia (NDT)", "70.0", "%", "NRC 2016", "2026-11-28", "", "Sim"],
+    ]
+    for linha in tabela:
+        salvar_linha("Leite Necessidades", linha)
+    flash("Tabela padrão NRC carregada!", "success")
+    return redirect(url_for("nutricao_leite"))

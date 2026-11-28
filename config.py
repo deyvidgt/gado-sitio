@@ -416,7 +416,7 @@ COLUNAS_TRATAMENTOS = [
 # v5.5 — Volumosos (feno, silo, etc) — entrada e consumo, para corte e leite
 COLUNAS_VOLUMOSOS = [
     "Data", "Tipo", "Quantidade (kg)", "Qualidade", "Origem", "Custo (R$)",
-    "Observação", "ID Envio", "Criado Em",
+    "Observação", "ID Envio", "Criado Em", "Consumo diário (kg/dia)",
 ]
 COLUNAS_CONSUMO_VOLUMOSOS = [
     "Data", "Tipo", "Quantidade consumida (kg)", "Local", "Observação",

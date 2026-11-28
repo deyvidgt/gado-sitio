@@ -46,7 +46,8 @@
     <button type="button" id="btn-mic" class="mic-grande" title="Falar">🎤</button>
     <div class="status-mic" id="status-mic">Toque no microfone e fale o comando.</div>
     <div class="opt-linha">
-      <label><input type="checkbox" id="opt-maos" style="width:auto"> 🙌 Mãos livres (lê em voz alta e confirma com "sim")</label>
+      <label><input type="checkbox" id="opt-maos" style="width:auto" disabled> 🙌 Mãos livres (lê em voz alta e confirma com "sim")</label>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-testar-voz">🎙️ Testar voz</button>
     </div>
     <textarea id="texto" placeholder="Ou escreva / use o microfone do teclado: registrar bezerra brinco amarelo 21 deyvid nelore branca"></textarea>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
@@ -73,7 +74,7 @@
       <li>vermifuguei o rebanho todo com ivermectina</li>
       <li>pesagem amarelo 21 320 quilos, azul 12 280 quilos</li>
       <li>morreu a vaca azul 12 picada de cobra</li>
-      <li>comprei 5 cabeças por 15 mil, 2 do deyvid 2 do nilson 1 da mãe</li>
+      <li>comprei 5 cabeças por 15 mil, 2 do deyvid 2 do nilson 1 da Geane</li>
       <li>vendi amarelo 21 e azul 12 por 9 mil, arroba a 310</li>
       <li>gastei 350 reais de sal, 10 sacos</li>
       <li>visita contei 38 cabeças, choveu 20 milímetros, sal baixo, proteinado ok</li>
@@ -99,10 +100,22 @@
   const txt = $("texto"), res = $("resultado"), btnMic = $("btn-mic"), stMic = $("status-mic");
   const optMaos = $("opt-maos");
   const CHAVE_PEND = "gado-voz-pendentes", CHAVE_MAOS = "gado-voz-maos-livres";
-  let escolhas = {}, ultimo = null, ouvindo = false, modoConfirmacao = false;
+  let escolhas = {}, ultimo = null, ouvindo = false, modoConfirmacao = false, testandoVoz = false;
 
-  try { optMaos.checked = localStorage.getItem(CHAVE_MAOS) === "1"; } catch (e) {}
+  let vozTestada = false;
+  const btnTestarVoz = $("btn-testar-voz");
+  try { vozTestada = localStorage.getItem("gado-voz-testada") === "1"; } catch (e) {}
+  optMaos.disabled = !vozTestada;
+  if (vozTestada) optMaos.checked = localStorage.getItem(CHAVE_MAOS) === "1";
   optMaos.addEventListener("change", () => { try { localStorage.setItem(CHAVE_MAOS, optMaos.checked ? "1" : "0"); } catch (e) {} });
+
+  btnTestarVoz.addEventListener("click", () => {
+    if (!rec) { stMic.textContent = "Seu navegador não oferece reconhecimento de voz."; return; }
+    testandoVoz = true;
+    modoConfirmacao = true;
+    stMic.textContent = "Diga SIM para confirmar o teste de voz.";
+    falar("Teste: você ouviu?", () => ouvir(true));
+  });
 
   // ── Reconhecimento de voz (Chrome/Android, Safari/iOS) ─────────────────
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -163,6 +176,20 @@
   function responderConfirmacao(frase) {
     modoConfirmacao = false;
     const f = frase.toLowerCase();
+    if (testandoVoz) {
+      testandoVoz = false;
+      if (/\bsim\b/.test(f)) {
+        vozTestada = true;
+        optMaos.disabled = false;
+        try { localStorage.setItem("gado-voz-testada", "1"); } catch (e) {}
+        stMic.textContent = "✅ Voz testada. Mãos livres está disponível.";
+        falar("Voz testada com sucesso.");
+      } else {
+        stMic.textContent = "Não entendi. Fale mais perto do microfone e tente novamente.";
+        falar("Não entendi. Tente novamente.");
+      }
+      return;
+    }
     if (/\b(sim|salva|salvar|confirma|confirmo|pode|isso|ok)\b/.test(f)) salvar();
     else { falar("Cancelado."); stMic.textContent = "Cancelado. Corrija o texto ou fale de novo."; }
   }

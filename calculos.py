@@ -56,7 +56,10 @@ MELHORIAS v3.1:
 """
 
 import bisect
+import logging
 import numpy as np
+
+_logger = logging.getLogger(__name__)
 import pandas as pd
 from datetime import datetime
 from config import MEMBROS, NOMES_MEMBROS
@@ -796,23 +799,36 @@ def calcular_todos_membros(df_vend, df_comp, df_gast,
             _fator_por_venda=sim["fator_por_venda"],
         )
 
-        # Filtra compras/gastos do membro
-        # Nota: a aba de Compras/Gastos pode não ter coluna de membro em todos os projetos,
-        # mas vamos assumir que sim ou usar fallback.
-        # Se não houver coluna de membro, usa o total (comportamento antigo).
-        if not df_comp.empty and m in df_comp.columns:
-            c_membro = df_comp[df_comp[m].notna() & (df_comp[m] != 0)]
-        else:
-            c_membro = df_comp
+        # Rateia compras pela quantidade do membro, sem repetir o valor total da compra.
+        custo_compra_m = 0.0
+        if not df_comp.empty and "Valor Total (R$)" in df_comp.columns:
+            for _, compra in df_comp.iterrows():
+                valor = _num(compra.get("Valor Total (R$)"))
+                coluna_qtd = f"Qtd {m}"
+                qtd_m = _num(compra.get(coluna_qtd, 0)) if coluna_qtd in df_comp.columns else 0.0
+                qtd_total = _num(compra.get("Qtd Cabeças", 0))
+                if qtd_total > 0:
+                    custo_compra_m += valor * qtd_m / qtd_total
 
-        if not df_gast.empty and m in df_gast.columns:
-            g_membro = df_gast[df_gast[m].notna() & (df_gast[m] != 0)]
-        else:
-            g_membro = df_gast
-
-        custo_total_m = c_membro["Valor Total (R$)"].sum() + g_membro["Valor Total (R$)"].sum() if not c_membro.empty or not g_membro.empty else 0
+        # Gasto sem dono explícito é rateado pelo estoque atual, nunca duplicado.
+        custo_gasto_m = 0.0
         cab_atuais_m = estoques.get(m, 0)
-        ctcab_m = custo_total_m / cab_atuais_m if cab_atuais_m > 0 else 0
+        if not df_gast.empty and "Valor Total (R$)" in df_gast.columns:
+            total_gastos = sum(_num(v) for v in df_gast["Valor Total (R$)"])
+            if m in df_gast.columns:
+                custo_gasto_m = sum(
+                    _num(row.get("Valor Total (R$)"))
+                    for _, row in df_gast.iterrows()
+                    if _num(row.get(m, 0)) != 0
+                )
+            else:
+                estoque_total = sum(estoques.values())
+                custo_gasto_m = total_gastos * cab_atuais_m / estoque_total if estoque_total else 0.0
+
+        # Capital e CTCab seguem o mesmo pool móvel do resumo global; a divisão
+        # por membro é proporcional ao estoque atual e fecha sem duplicar gastos.
+        estoque_total = sum(estoques.values())
+        ctcab_m = sim["capital"] / estoque_total if estoque_total else 0.0
 
         res["ctcab"] = round(ctcab_m, 2)
         res["capital_imobilizado"] = round(cab_atuais_m * ctcab_m, 2)
@@ -823,7 +839,7 @@ def calcular_todos_membros(df_vend, df_comp, df_gast,
     # Log de verificação
     r_global = calcular_resumo_financeiro(df_comp, df_gast, df_vend, df_man)
     if abs(total_resultado - r_global["resultado_realizado"]) > 0.01:
-        app.logger.warning(f"Divergência de resultado: Membros={total_resultado} vs Global={r_global['resultado_realizado']}")
+        _logger.warning("Divergência de resultado: Membros=%s vs Global=%s", total_resultado, r_global["resultado_realizado"])
 
     return membros_res
 

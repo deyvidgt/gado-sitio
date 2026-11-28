@@ -4,11 +4,21 @@
 
 {% block content %}
 <h1>📖 Bulas e embalagens</h1>
-<p style="color:var(--text-3);font-size:13px;margin-top:-6px">
-  Bula em PDF e foto da embalagem de cada remédio e vacina. Toque para abrir.
+
+{% set total_produtos = catalogo|length %}
+{% set com_bula = catalogo | selectattr('bula') | list %}
+{% set faltam = total_produtos - com_bula|length %}
+
+<div class="card" style="background:#fff3cd; border:1px solid #ffc107; color:#856404; margin-bottom:16px; padding:12px">
+  <strong>⚠️ Atenção:</strong> A bula do fabricante serve de referência. A carência usada nas contas é a da tabela do sistema (Doenças & Carência). Em dúvida, siga a bula e fale com o veterinário.
+</div>
+
+<p style="font-weight:600; font-size:14px; margin-bottom:16px">
+  Faltam {{ faltam }} bulas. Bula em PDF e foto da embalagem de cada remédio e vacina. Toque para abrir.
 </p>
+
 {% if pode_atualizar %}
-<a href="{{ url_for('atualizar_bulas') }}" class="btn btn-primary" style="margin:8px 0 16px">
+<a href="{{ url_for('atualizar_bulas') }}" class="btn btn-primary" style="margin-bottom:16px">
   ⬇️ Buscar bula oficial
 </a>
 {% endif %}
@@ -42,11 +52,11 @@
     <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
        href="{{ url_for('bula_arquivo', nome=p.embalagem) }}">🖼️ Ver foto</a>
     {% endif %}
-    <form method="post" action="{{ url_for('upload_embalagem_bula') }}" enctype="multipart/form-data" style="display:inline-flex;align-items:center;gap:4px">
+    <form method="post" action="{{ url_for('upload_embalagem_bula') }}" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:6px">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="produto" value="{{ p.nome }}">
-      <input type="file" name="foto_embalagem" accept="image/*" capture="environment" required style="font-size:11px;max-width:140px">
-      <button type="submit" class="btn btn-outline btn-sm">📷 {% if p.embalagem %}Trocar{% else %}Foto{% endif %}</button>
+      <input type="file" name="foto_embalagem" accept="image/*" capture="environment" required style="font-size:12px">
+      <button type="submit" class="btn btn-outline">📷 Enviar Bula / Foto</button>
     </form>
   </div>
 </div>
@@ -74,11 +84,11 @@
     <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
        href="{{ url_for('bula_arquivo', nome=p.embalagem) }}">🖼️ Ver foto</a>
     {% endif %}
-    <form method="post" action="{{ url_for('upload_embalagem_bula') }}" enctype="multipart/form-data" style="display:inline-flex;align-items:center;gap:4px">
+    <form method="post" action="{{ url_for('upload_embalagem_bula') }}" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:6px">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="produto" value="{{ p.nome }}">
-      <input type="file" name="foto_embalagem" accept="image/*" capture="environment" required style="font-size:11px;max-width:140px">
-      <button type="submit" class="btn btn-outline btn-sm">📷 {% if p.embalagem %}Trocar{% else %}Foto{% endif %}</button>
+      <input type="file" name="foto_embalagem" accept="image/*" capture="environment" required style="font-size:12px">
+      <button type="submit" class="btn btn-outline">📷 Enviar Bula / Foto</button>
     </form>
   </div>
 </div>

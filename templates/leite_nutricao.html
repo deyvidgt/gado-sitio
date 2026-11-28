@@ -33,7 +33,13 @@
     </style>
     <!-- Necessidades Nutricionais -->
     <div>
-        <h2>📋 Necessidades Nutricionais</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>📋 Necessidades Nutricionais</h2>
+            <form method="post" action="{{ url_for('carregar_nrc_padrao') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-outline btn-sm">Carregar tabela padrão NRC</button>
+            </form>
+        </div>
         {% if necessidades %}
             {% for categoria, itens in necessidades.items() %}
                 <div style="margin: 1.5rem 0; padding: 1rem; background: #f8f9fa; border-radius: 0.5rem; border-left: 4px solid #3498db;">
@@ -74,7 +80,7 @@
             <div style="display: flex; flex-direction: column; gap: 1rem;">
                 {% for produto in produtos %}
                     <div style="padding: 1rem; background: #fff; border: 1px solid #ecf0f1; border-radius: 0.5rem;">
-                        <div style="font-weight: 500; color: #2c3e50; margin-bottom: 0.5rem;">{{ produto.produto }}</div>
+                        <div style="font-weight: 500; color: #2c3e50; margin-bottom: 0.5rem; text-transform: capitalize;">{{ produto.produto|capitalize }}</div>
                         <table style="width: 100%; font-size: 0.85rem; color: #555;">
                             <tbody>
                                 {% if produto.categoria %}
