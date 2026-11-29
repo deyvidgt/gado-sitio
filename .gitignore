@@ -78,4 +78,4 @@ cache_bulas_pendentes/
 docs/
 secret_key.txt
 gado-dados/
-tests/
+tests/.worktrees/
