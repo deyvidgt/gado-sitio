@@ -438,6 +438,11 @@ def _salvar_atomico(wb):
     do save (timeout, falta de cota), o .xlsx antigo continua inteiro — antes o
     arquivo podia ficar truncado/corrompido e o site parava de abrir."""
     tmp = ARQUIVO_PATH + ".tmp"
+    if os.path.exists(tmp):
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
     wb.save(tmp)
     os.replace(tmp, ARQUIVO_PATH)
 
