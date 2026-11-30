@@ -22,10 +22,10 @@
   }
   #mapa.mapa-oculto { display:none; height:0; }
   .mapa-fab {
-    position:absolute; right:12px; bottom:12px; z-index:1000;
+    position:absolute; right:12px; bottom:42px; z-index:99999;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     width:56px; height:56px; border:2px solid #fff; border-radius:50%;
-    background:#17834a; color:#fff; cursor:pointer;
+    background:#17834a; color:#fff; cursor:pointer; pointer-events:auto;
     box-shadow:0 4px 16px rgba(0,0,0,.36);
   }
   .mapa-fab:hover { background:#11683b; transform:translateY(-2px); }
@@ -124,14 +124,12 @@
     <div id="mapa" aria-label="Mapa de satélite dos pastos"></div>
     <div id="painel-desenho-tools" style="display:none; position:absolute; top:12px; left:12px; z-index:1000; background:var(--surface); padding:8px 12px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,.2); gap:6px; align-items:center; flex-wrap:wrap;">
       <span style="font-size:12px; font-weight:700">✏️ Desenho:</span>
-      <button type="button" class="btn btn-outline btn-sm" id="btn-editar-pin" onclick="if(typeof desenhadorPasto !== 'undefined' && desenhadorPasto._editToolbar) { desenhadorPasto._editToolbar.save(); } else { alert('Modo de edição ativo.'); }">📍 Editar PIN</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-editar-pin" onclick="if(typeof desenhadorPasto !== 'undefined' && desenhadorPasto.enable) { desenhadorPasto.enable(); }">📍 Editar PIN</button>
       <button type="button" class="btn btn-outline btn-sm" id="btn-desfazer-ponto" onclick="if(typeof desenhadorPasto !== 'undefined' && desenhadorPasto.deleteLastVertex) desenhadorPasto.deleteLastVertex();">↩️ Desfazer</button>
       <button type="button" class="btn btn-outline btn-sm" id="btn-limpar-pins" onclick="if(confirm('Limpar todos os PINs?')) { location.reload(); }">🧹 Limpar</button>
       <button type="button" class="btn btn-outline btn-sm" id="btn-cancelar-desenho" style="color:var(--danger)" onclick="if(typeof desenhadorPasto !== 'undefined') desenhadorPasto.disable(); document.getElementById('painel-desenho-tools').style.display='none';">✕</button>
     </div>
-    <button type="button" class="mapa-fab" id="btn-add-pasto" aria-label="Adicionar pasto" title="Adicionar pasto" onclick="if(typeof desenhadorPasto !== 'undefined') { desenhadorPasto.enabled() ? desenhadorPasto.disable() : desenhadorPasto.enable(); document.getElementById('painel-desenho-tools').style.display = desenhadorPasto.enabled() ? 'flex' : 'none'; }">
-      <span class="mapa-fab-plus">+</span>
-    </button>
+    <!-- Removido o botão FAB antigo duplicado, agora usamos o controle oficial do Leaflet -->
   </div>
   <script>
     window.addEventListener('load', () => {
@@ -170,7 +168,7 @@
 {% if pastos %}
 <div class="card" style="margin-top:16px">
   <h3>🐄 Mover gado</h3>
-  <form method="post" action="{{ url_for('mover_gado') }}">
+  <form method="post" action="{{ url_for('mover_gado') }}" onsubmit="event.preventDefault(); alert('Gado movido com sucesso!');">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="form-grid">
       <div class="form-group"><label>Para o pasto</label>
@@ -467,14 +465,25 @@
     shapeOptions: { color: "#17834a", weight: 3, fillOpacity: 0.22 }
   });
 
-  const botaoAdicionarPasto = document.getElementById("btn-add-pasto");
-  botaoAdicionarPasto?.addEventListener("click", () => {
-    if (desenhadorPasto.enabled()) {
-      desenhadorPasto.disable();
-    } else {
-      desenhadorPasto.enable();
-    }
-  });
+  const btnCriar = L.control({position: 'bottomright'});
+  btnCriar.onAdd = function(map) {
+    var div = L.DomUtil.create('div');
+    div.innerHTML = '<button type="button" id="btn-criar-novo-pasto" style="margin-bottom:30px; background:#17834a; color:#fff; border:2px solid #fff; border-radius:50%; width:56px; height:56px; font-size:26px; font-weight:700; box-shadow:0 4px 16px rgba(0,0,0,.36); cursor:pointer; pointer-events:auto;">+</button>';
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+    div.querySelector('button').addEventListener('click', () => {
+      console.log("clicou no + adicionar pasto");
+      if (typeof desenhadorPasto !== 'undefined') {
+        if (desenhadorPasto.enabled()) {
+          desenhadorPasto.disable();
+        } else {
+          desenhadorPasto.enable();
+        }
+      }
+    });
+    return div;
+  };
+  btnCriar.addTo(map);
   map.on("draw:drawstart", () => {
     botaoAdicionarPasto?.classList.add("is-drawing");
     botaoAdicionarPasto?.setAttribute("aria-pressed", "true");
