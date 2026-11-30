@@ -171,6 +171,7 @@ def pastos():
 
     return render_template("pastos.html", pastos=lista, sem_pasto=sit[None],
                            capacidade=capacidade, composicao=A.composicao(df_a, estoque),
+                           animais=df_a.to_dict("records"),
                            grafico_ocupacao=_grafico_ocupacao_pastos(df_p, df_a, dados["Manejo"]),
                            grafico_evolucao=_grafico_evolucao_lotacao(dados["Manejo"]),
                            hoje=pd.Timestamp(_agora()).strftime("%Y-%m-%d"))

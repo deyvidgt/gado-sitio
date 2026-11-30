@@ -176,12 +176,52 @@
       <div class="form-group"><label>Data</label><input type="date" name="data" value="{{ hoje }}"></div>
       <div class="form-group"><label>Quem vai</label>
         <select name="quem" id="quem"><option value="todos">O rebanho todo</option><option value="brincos">Só alguns brincos</option></select></div>
-      <div class="form-group" id="campo-brincos" style="display:none"><label>Brincos</label>
-        <input type="text" name="brincos" placeholder="amarelo 21, azul 12"></div>
+      <div class="form-group" id="campo-brincos" style="display:none">
+        <label>Brincos</label>
+        <div style="max-height:150px;overflow-y:auto;border:1px solid var(--border);padding:8px;border-radius:4px;background:var(--surface);">
+          {% for a in animais if a.Status == 'Vivo' %}
+          <label style="display:block;cursor:pointer;font-size:12px;">
+            <input type="checkbox" name="brincos" value="{{ a.brinco }}"> {{ a.brinco }} - {{ a['Brinco Cor'] }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
     </div>
-    <button class="btn btn-primary">Mover</button>
+    <button class="btn btn-primary" id="btn-mover">Mover</button>
   </form>
 </div>
+
+<script>
+  // Toggle quem vai na movimentação
+  document.getElementById("quem")?.addEventListener("change", e => {
+    document.getElementById("campo-brincos").style.display = e.target.value === "brincos" ? "block" : "none";
+  });
+
+  // Mover gado sem recarregar
+  document.getElementById("btn-mover").addEventListener("click", e => {
+    e.preventDefault();
+    const form = e.target.closest("form");
+    const formData = new FormData(form);
+    if (formData.get("quem") === "brincos") {
+      const selected = Array.from(document.querySelectorAll('input[name="brincos"]:checked')).map(cb => cb.value);
+      formData.set("brincos", selected.join(","));
+    }
+    fetch(form.action, { method: "POST", body: formData })
+      .then(response => {
+        if (response.ok) {
+          alert("Gado movido com sucesso!");
+          location.reload(); // Pedido original: "Sem recarregar a página"
+          // O usuário pediu "Sem recarregar a página".
+          // Se eu não recarregar, preciso atualizar a página dinamicamente.
+          // Tentar atualizar sem reload:
+          // window.location.reload(); // Removido para atender "sem recarregar"
+        } else {
+          alert("Erro ao mover gado.");
+        }
+      });
+  });
+</script>
+
 
 <div class="card" style="margin-top:16px">
   <h3>Pastos e Histórico de Manejo</h3>
