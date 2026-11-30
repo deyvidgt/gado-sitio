@@ -181,7 +181,7 @@
         <div style="max-height:150px;overflow-y:auto;border:1px solid var(--border);padding:8px;border-radius:4px;background:var(--surface);">
           {% for a in animais if a.Status == 'Vivo' %}
           <label style="display:block;cursor:pointer;font-size:12px;">
-            <input type="checkbox" name="brincos" value="{{ a.brinco }}"> {{ a.brinco }} - {{ a['Brinco Cor'] }}
+            <input type="checkbox" name="brincos" value="{{ a.brinco }}"> [ ] {{ a.brinco }} - {{ a['Brinco Cor'] }}
           </label>
           {% endfor %}
         </div>
