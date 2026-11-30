@@ -66,9 +66,14 @@ def registrar(pasto_id, data, altura, coeficiente, observacoes="", responsavel="
     if str(pasto_id or "").strip() not in set(pastos_ativos["ID"].astype(str)):
         raise ValueError("Selecione um pasto ativo.")
     ms_estimado = round(altura_cm * coef, 1)
+    obs_str = str(observacoes or "").strip()
+    if obs_str.lower() in ("nan", "none", ""):
+        obs_str = "-"
+    else:
+        obs_str = obs_str[:300]
     db.salvar_linha(ABA, [
         uuid.uuid4().hex[:12].upper(), data_medicao.strftime("%d/%m/%Y"),
         str(pasto_id).strip(), altura_cm, coef, ms_estimado,
-        str(observacoes or "").strip()[:300], str(responsavel or "").strip(),
+        obs_str, str(responsavel or "").strip(),
     ])
     return {"altura_cm": altura_cm, "coeficiente": coef, "ms_kg_ha": ms_estimado}

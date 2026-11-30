@@ -61,7 +61,7 @@
                 <td>{{ m['Altura (cm)'] }} cm</td>
                 <td>{{ m['Coeficiente MS (kg/ha/cm)'] }}</td>
                 <td><strong>{{ m['MS Estimada (kg/ha)'] }} kg/ha</strong></td>
-                <td>{{ m.Observações or '—' }}</td>
+                <td>{{ m['Observações'] if m['Observações'] and m['Observações']|string != 'nan' else '—' }}</td>
               </tr>
             {% endfor %}
           </tbody>
