@@ -53,10 +53,10 @@
       <!-- Distribuição por membro -->
       <div style="margin:24px 0 8px">
         <label style="font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3)">
-          Distribuição por Membro
+          Cabeças por membro
         </label>
         <p style="font-size:12px;color:var(--text-3);margin-top:4px">
-          A soma deve ser igual ao total de cabeças. Os valores são calculados automaticamente.
+          Se deixar em branco, será dividido igualmente. A soma deve ser igual ao total.
         </p>
       </div>
       <div class="member-row">
@@ -65,9 +65,9 @@
           <h4>{{ NOMES[m] }}</h4>
           <div class="form-group" style="margin-bottom:8px">
             <label>Cabeças</label>
-            <input type="number" name="qtd_{{ m|lower }}" id="qtd-{{ m|lower }}" min="0" value="{{ row['Qtd ' + m] | int if row and row.get('Qtd ' + m) is not none else 0 }}" class="qtd-inp">
+            <input type="number" name="qtd_{{ m|lower }}" id="qtd-{{ m|lower }}" min="0" placeholder="--" value="{{ row['Qtd ' + m] | int if row and row.get('Qtd ' + m) is not none and row.get('Qtd ' + m) != 0 else '' }}" class="qtd-inp">
           </div>
-          <div class="hint">Receita: <span id="val-{{ m|lower }}">R$ 0,00</span></div>
+          <div class="hint">Receita: <span id="val-{{ m|lower }}">--</span></div>
           <div class="hint" style="margin-top:3px">Resultado: <span id="res-{{ m|lower }}">—</span></div>
         </div>
         {% endfor %}
@@ -97,20 +97,37 @@ function calc() {
   document.getElementById("tot-val").textContent = tot;
 
   let soma = 0;
-  membros.forEach(m => { soma += parseInt(document.getElementById("qtd-"+m).value) || 0; });
+  let preencheuAlgum = false;
+  membros.forEach(m => {
+    const el = document.getElementById("qtd-"+m);
+    if (el.value !== "") {
+      soma += parseInt(el.value) || 0;
+      preencheuAlgum = true;
+    }
+  });
+
+  // Se não preencheu nenhum, divide igualmente para fins de projeção visual na tela
+  const qtdEfetiva = preencheuAlgum ? null : (tot > 0 ? tot / membros.length : 0);
+
   document.getElementById("soma-val").textContent = soma;
-  document.getElementById("soma-aviso").style.display = (soma > 0 && soma !== tot) ? "block" : "none";
+  document.getElementById("soma-aviso").style.display = (preencheuAlgum && soma > 0 && soma !== tot) ? "block" : "none";
 
   membros.forEach(m => {
-    const qtd = parseInt(document.getElementById("qtd-"+m).value) || 0;
-    const valM = tot > 0 ? valor * qtd / tot : 0;
-    const custoM = qtd * CTCAB;
+    const elQtd = document.getElementById("qtd-"+m);
+    const qtd = elQtd.value !== "" ? (parseInt(elQtd.value) || 0) : (qtdEfetiva !== null ? qtdEfetiva : 0);
+    const valM = tot > 0 ? valor * (preencheuAlgum ? qtd : (tot / membros.length)) / tot : 0;
+    const custoM = (preencheuAlgum ? qtd : (tot / membros.length)) * CTCAB;
     const resM = valM - custoM;
-    document.getElementById("val-"+m).textContent = "R$ " + valM.toFixed(2).replace(".",",");
+
+    document.getElementById("val-"+m).textContent = tot > 0 ? "R$ " + valM.toFixed(2).replace(".",",") : "--";
     const el = document.getElementById("res-"+m);
-    el.textContent = (resM >= 0 ? "+" : "") + "R$ " + resM.toFixed(2).replace(".",",");
-    el.style.color = resM >= 0 ? "var(--green-600)" : "var(--danger)";
-    el.style.fontWeight = "600";
+    if (tot > 0) {
+      el.textContent = (resM >= 0 ? "+" : "") + "R$ " + resM.toFixed(2).replace(".",",");
+      el.style.color = resM >= 0 ? "var(--green-600)" : "var(--danger)";
+      el.style.fontWeight = "600";
+    } else {
+      el.textContent = "—";
+    }
   });
 }
 
