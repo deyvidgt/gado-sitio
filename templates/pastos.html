@@ -127,10 +127,9 @@
       <button type="button" class="btn btn-outline btn-sm" id="btn-editar-pin" onclick="if(typeof desenhadorPasto !== 'undefined' && desenhadorPasto.enable) { desenhadorPasto.enable(); }">📍 Editar PIN</button>
       <button type="button" class="btn btn-outline btn-sm" id="btn-desfazer-ponto" onclick="if(typeof desenhadorPasto !== 'undefined' && desenhadorPasto.deleteLastVertex) desenhadorPasto.deleteLastVertex();">↩️ Desfazer</button>
       <button type="button" class="btn btn-outline btn-sm" id="btn-limpar-pins" onclick="if(confirm('Limpar todos os PINs?')) { location.reload(); }">🧹 Limpar</button>
-      <button type="button" class="btn btn-outline btn-sm" id="btn-cancelar-desenho" style="color:var(--text)" onclick="if(typeof desenhadorPasto !== 'undefined') desenhadorPasto.disable(); document.getElementById('painel-desenho-tools').style.display='none';">Cancelar</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-cancelar-desenho" style="color:var(--text)" onclick="if(typeof desenhadorPasto !== 'undefined') { desenhadorPasto.disable(); document.getElementById('painel-desenho-tools').style.display='none'; }">Cancelar</button>
       <button type="button" class="btn btn-primary btn-sm" id="btn-salvar-pasto-barra" style="background:#17834a; color:#fff;" onclick="const layer = Object.values(desenhadorPasto._layers || {})[0]; if(layer) { document.getElementById('contorno').value = JSON.stringify(layer.toGeoJSON().geometry); document.getElementById('novo-pasto').style.display = 'block'; document.getElementById('novo-pasto').scrollIntoView({behavior:'smooth'}); } else { alert('Desenhe o pasto no mapa antes de salvar.'); }">Salvar Pasto</button>
     </div>
-    <!-- Removido o botão FAB antigo duplicado, agora usamos o controle oficial do Leaflet -->
   </div>
   <script>
     window.addEventListener('load', () => {
@@ -486,14 +485,10 @@
   };
   btnCriar.addTo(map);
   map.on("draw:drawstart", () => {
-    botaoAdicionarPasto?.classList.add("is-drawing");
-    botaoAdicionarPasto?.setAttribute("aria-pressed", "true");
     const tools = document.getElementById("painel-desenho-tools");
     if (tools) tools.style.display = "flex";
   });
   map.on("draw:drawstop", () => {
-    botaoAdicionarPasto?.classList.remove("is-drawing");
-    botaoAdicionarPasto?.setAttribute("aria-pressed", "false");
     const tools = document.getElementById("painel-desenho-tools");
     if (tools) tools.style.display = "none";
   });
