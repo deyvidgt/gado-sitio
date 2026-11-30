@@ -239,6 +239,32 @@
         }
       });
   });
+
+  // Busca + Marcar todos + contador
+  const busca = document.getElementById("busca-brinco");
+  const contador = document.getElementById("contador-brincos");
+
+  function atualizarContador() {
+    const total = document.querySelectorAll('input[name="brincos"]:checked').length;
+    if (contador) contador.textContent = total + " selecionados";
+  }
+  document.querySelectorAll('input[name="brincos"]').forEach(c => c.addEventListener("change", atualizarContador));
+
+  document.getElementById("btn-marcar-todos")?.addEventListener("click", () => {
+    document.querySelectorAll('input[name="brincos"]').forEach(c => c.checked = true);
+    atualizarContador();
+  });
+  document.getElementById("btn-desmarcar-todos")?.addEventListener("click", () => {
+    document.querySelectorAll('input[name="brincos"]').forEach(c => c.checked = false);
+    atualizarContador();
+  });
+  busca?.addEventListener("input", () => {
+    const termo = busca.value.toLowerCase();
+    document.querySelectorAll(".linha-brinco").forEach(linha => {
+      linha.style.display = linha.textContent.toLowerCase().includes(termo) ? "flex" : "none";
+    });
+  });
+  atualizarContador();
 </script>
 
 
