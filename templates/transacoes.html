@@ -125,9 +125,9 @@
         {% endfor %}
         <td>
           {% if t.tipo == 'COMPRA' %}
-            {{ t.descricao or '—' }} {% if t.registrado_por %}<small class="muted">({{ t.registrado_por }})</small>{% endif %}
+            {{ t.descricao | safe_text }} {% if t.registrado_por %}<small class="muted">({{ t.registrado_por | safe_text }})</small>{% endif %}
           {% else %}
-            {{ t.descricao or '—' }} {% if t.brincos %}<br><small class="muted">🏷️ Brincos: {{ t.brincos }}</small>{% endif %}
+            {{ t.descricao | safe_text }} {% if t.brincos %}<br><small class="muted">🏷️ Brincos: {{ t.brincos | safe_text }}</small>{% endif %}
           {% endif %}
         </td>
         <td style="text-align: right">

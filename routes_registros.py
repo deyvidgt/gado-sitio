@@ -627,7 +627,12 @@ def _produtos_usados(df_man: pd.DataFrame) -> dict:
 
 
 def _produto_do_form(f) -> str:
-    return f.get("produto", "").strip() if f.get("tipo") in TIPOS_COM_PRODUTO else ""
+    if f.get("tipo") not in TIPOS_COM_PRODUTO:
+        return ""
+    prod = f.get("produto", "").strip()
+    if prod == "Outro":
+        return f.get("produto_outro", "").strip()
+    return prod
 
 
 @app.route("/manejo/novo", methods=["GET", "POST"])

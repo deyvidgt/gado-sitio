@@ -836,7 +836,14 @@
   <!-- Drawer Menu (Hidden, toggle com JS) -->
   <div id="drawer-menu" style="display:none;position:fixed;top:48px;right:0;width:280px;bottom:0;background:var(--surface);border-left:1px solid var(--bg-2);overflow-y:auto;z-index:1050;box-shadow:var(--shadow)">
     <nav style="padding:8px 0">
-      <!-- ═══ FAVORITOS ═══ -->
+      <!-- ═══ BUSCA NO MENU ═══ -->
+      <div style="padding:8px 16px 12px;border-bottom:1px solid var(--bg-2)">
+        <input type="search" id="menu-search" placeholder="🔎 Buscar no menu…"
+               aria-label="Buscar item no menu" autocomplete="off"
+               style="width:100%;padding:9px 12px;border:1.5px solid var(--bg-2);border-radius:8px;font-size:13px;background:var(--surface-2);color:var(--text);outline:none">
+      </div>
+
+      <!-- ═══ FAVORITOS (sempre visíveis) ═══ -->
       <div class="nav-group-title nav-favoritos-title">⭐ Favoritos</div>
       <a href="{{ url_for('dashboard') }}" class="drawer-link nav-favorito">🏠 Dashboard</a>
       <a href="{{ url_for('animais') }}" class="drawer-link nav-favorito">🐄 Animais</a>

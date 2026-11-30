@@ -52,8 +52,8 @@
           </small>
         </div>
         <div class="form-group" id="grupo-causa-morte" style="display:none">
-          <label>Causa da morte</label>
-          <select name="causa_mortis" id="sel-causa-morte">
+          <label class="required">Causa da morte</label>
+          <select name="causa_mortis" id="sel-causa-morte" required>
             <option value="">Selecione...</option>
             {% for causa in CAUSAS_MORTIS %}
               <option value="{{ causa }}"
@@ -82,10 +82,15 @@
         </div>
         <div class="form-group full" id="grupo-produto" style="display:none">
           <label>Qual remédio/produto foi usado?</label>
-          <input type="text" name="produto" id="inp-produto" list="lista-produtos" maxlength="120"
-                 autocomplete="off" placeholder="Ex.: nome comercial da vacina ou vermífugo"
-                 value="{{ row.get('Produto','') if modo == 'editar' and row else '' }}">
-          <datalist id="lista-produtos"></datalist>
+          <select name="produto" id="sel-produto" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)">
+            <option value="">Selecione...</option>
+            {% for l in lotes_ativos|map(attribute='produto')|unique %}
+              <option value="{{ l }}" {{ 'selected' if modo == 'editar' and row and row.get('Produto') == l }}>{{ l }}</option>
+            {% endfor %}
+            <option value="Outro" {{ 'selected' if modo == 'editar' and row and row.get('Produto') not in lotes_ativos|map(attribute='produto') }}>Outro (digitar nome)</option>
+          </select>
+          <input type="text" name="produto_outro" id="inp-produto-outro" placeholder="Digite o nome do produto"
+                 style="display:none;margin-top:8px" value="{{ row.get('Produto','') if modo == 'editar' and row and row.get('Produto') not in lotes_ativos|map(attribute='produto') else '' }}">
           <small id="dica-produto" style="color:var(--text-3);font-size:11px"></small>
         </div>
         <div class="form-group full" id="grupo-estoque-lote" style="display:none">
@@ -206,11 +211,19 @@
     if (grpEstoqueLote) grpEstoqueLote.style.display = mostra ? "" : "none";
     if (grpQtdUso) grpQtdUso.style.display = mostra ? "" : "none";
     if (grpAtalhoBula) grpAtalhoBula.style.display = mostra ? "" : "none";
-    inpProd.required = mostra && !EDITANDO;
-    lista.innerHTML = "";
-    (SUGERIDOS[tipo] || []).forEach(p => {
-      const o = document.createElement("option"); o.value = p; lista.appendChild(o);
-    });
+
+    // Lógica para o SELECT de produtos
+    const selProd = document.getElementById("sel-produto");
+    const inpOutro = document.getElementById("inp-produto-outro");
+    if (selProd) {
+        selProd.addEventListener("change", () => {
+            inpOutro.style.display = selProd.value === "Outro" ? "" : "none";
+            inpOutro.required = selProd.value === "Outro";
+        });
+        // Inicializar estado
+        inpOutro.style.display = selProd.value === "Outro" ? "" : "none";
+    }
+
     const usados = (USADOS[tipo] || []).length
       ? "Já usados: " + USADOS[tipo].slice(0, 3).join(", ") + ". " : "";
     dica.textContent = usados + (DICAS[tipo] || "");

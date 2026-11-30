@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 import math
 import db
 from db import carregar_aba, RAIZ
-from calculos import calcular_todos_membros, calcular_estoque_por_membro
+from calculos import calcular_todos_membros, calcular_estoque_por_membro, calcular_resultado_unico, calcular_ctcab_unico
 from config import MEMBROS, NOMES_MEMBROS, EMOJIS_MEMBROS
 from extensions import (app, _agora, _validar_csrf, login_required, _get_dados_cache,
                         _get_membros_cache, _get_resumo_cache, fmt_brl, fmt_data, parse_valor,
@@ -90,7 +90,8 @@ def _grafico_resultado_por_membro(membros_dict, r_membros):
         data = []
 
         for membro in MEMBROS:
-            res = r_membros.get(membro, {}).get("resultado_realizado", 0)
+            res = r_membros.get(membro, {})
+            resultado = res.get("resultado_liquido", 0)
             if res != 0:  # Só mostra membros com resultado
                 nome = NOMES_MEMBROS.get(membro, membro)
                 labels.append(nome)

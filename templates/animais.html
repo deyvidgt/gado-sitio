@@ -148,11 +148,18 @@
          style="flex:1;min-width:180px;padding:7px 12px;border:1.5px solid var(--cream-dk);border-radius:8px;
                 font-size:13px;font-family:inherit;background:var(--surface-2);color:var(--text)">
 </div>
-<form method="get" class="acoes-rapidas" style="margin-bottom:14px">
-  <input type="hidden" name="status" value="{{ status }}"><input name="q" value="{{ q }}" placeholder="Busca no servidor">
-  <select name="categoria"><option value="">Todas as categorias</option>{% for c in categorias %}<option {{ 'selected' if c == categoria }}>{{ c }}</option>{% endfor %}</select>
-  <select name="sexo"><option value="">Todos os sexos</option><option value="F" {{ 'selected' if sexo == 'F' }}>Fêmeas</option><option value="M" {{ 'selected' if sexo == 'M' }}>Machos</option></select>
-  <button class="btn btn-outline" type="submit">Filtrar</button>
+<form method="get" class="filtros-bar" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom:14px; background: var(--bg-2); padding: 12px; border-radius: 10px;">
+  <input type="hidden" name="status" value="{{ status }}"><input type="hidden" name="q" value="{{ q }}">
+  <select name="categoria" onchange="this.form.submit()" style="padding: 8px; border-radius: 6px; border: 1px solid var(--cream-dk); background: var(--surface);">
+    <option value="">Todas as categorias</option>
+    {% for c in categorias %}<option value="{{ c }}" {{ 'selected' if c == categoria }}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="sexo" onchange="this.form.submit()" style="padding: 8px; border-radius: 6px; border: 1px solid var(--cream-dk); background: var(--surface);">
+    <option value="">Todos os sexos</option>
+    <option value="F" {{ 'selected' if sexo == 'F' }}>Fêmeas</option>
+    <option value="M" {{ 'selected' if sexo == 'M' }}>Machos</option>
+  </select>
+  <button class="btn btn-outline btn-sm" type="submit" style="margin-left: auto;">🔎 Filtrar</button>
 </form>
 
 <div class="card" style="padding:0; overflow-x:auto; margin-bottom: 90px;">
@@ -167,14 +174,19 @@
       <tr class="linha" tabindex="0" role="link" aria-label="Abrir ficha de {{ r.brinco }}" data-dono="{{ r.dono }}" data-href="{{ url_for('ficha_animal', id_=r.id) }}" data-busca="{{ (r.brinco ~ ' ' ~ NOMES.get(r.dono, r.dono) ~ ' ' ~ r.categoria ~ ' ' ~ r.raca ~ ' ' ~ r.pelagem ~ ' ' ~ r.sinais)|lower }}">
         <td data-label="Brinco">
           <a class="card-link-stretch" href="{{ url_for('ficha_animal', id_=r.id) }}" aria-label="Abrir ficha de {{ r.brinco }}">{{ r.brinco }}</a>
-          <a href="{{ url_for('ficha_animal', id_=r.id) }}"><span class="chip-brinco animal-identificacao" aria-label="Brinco {{ r.brinco }}" style="--cor-brinco:{{ r.hex }};--texto-brinco:{{ r.texto_hex }}">{% if fotos_principais.get(r.id) %}<img class="mini-redonda" loading="lazy" alt="" src="{{ url_for('foto_mini', id_foto=fotos_principais[r.id]) }}" style="border-color:var(--texto-brinco)">{% endif %}{{ r.brinco }}</span></a>
+          <a href="{{ url_for('ficha_animal', id_=r.id) }}">
+            <span class="chip-brinco animal-identificacao" aria-label="Brinco {{ r.brinco }}" style="--cor-brinco:{{ r.hex }};--texto-brinco:{{ r.texto_hex }}">
+              {% if fotos_principais.get(r.id) %}<img class="mini-redonda" loading="lazy" alt="" src="{{ url_for('foto_mini', id_foto=fotos_principais[r.id]) }}" style="border-color:var(--texto-brinco)">{% endif %}
+              {{ r.brinco }}
+            </span>
+          </a>
         </td>
         <td data-label="Dono">{{ NOMES.get(r.dono, r.dono) }}</td>
         <td data-label="Categoria"><a href="{{ url_for('ficha_animal', id_=r.id) }}">{{ r.categoria or '—' }}</a></td>
         <td data-label="Raça / Pelagem" class="col-opc">{{ r.raca or '—' }}{% if r.pelagem %} · {{ r.pelagem }}{% endif %}
           {% if r.sinais %}<div class="muted">{{ r.sinais }}</div>{% endif %}</td>
         <td data-label="Idade" class="col-opc">{{ r.idade or '—' }}</td>
-        <td data-label="Peso">{% if r.peso %}{{ '%.0f' % r.peso.kg }} kg{% if r.peso.gmd is not none %}<br><span class="muted">{{ '%.2f' % r.peso.gmd }} kg/dia</span>{% endif %}{% else %}—{% endif %}</td>
+        <td data-label="Peso">{% if r.peso %}{{ '%.0f' % r.peso.kg }} kg{% if r.peso.gmd is not none %}<br><span class="muted">{{ '%.2f' % r.peso.gmd }} kg/dia</span>{% endif %}{% else %}Nunca pesado{% endif %}</td>
         <td data-label="Origem" class="col-opc">{{ r.origem }}</td>
         {% if status != 'Vivo' %}<td data-label="Situação">{{ r.status }}{% if r.saida %} <span class="muted">{{ r.saida }}</span>{% endif %}</td>{% endif %}
       </tr>
