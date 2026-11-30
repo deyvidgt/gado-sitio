@@ -177,15 +177,25 @@
       <div class="form-group"><label>Quem vai</label>
         <select name="quem" id="quem"><option value="todos">O rebanho todo</option><option value="brincos">Só alguns brincos</option></select></div>
       <div class="form-group" id="campo-brincos" style="display:none">
-        <label>Brincos</label>
-        <div style="max-height:150px;overflow-y:auto;border:1px solid var(--border);padding:8px;border-radius:4px;background:var(--surface);">
-          {% for a in animais if a.Status == 'Vivo' %}
-          <label style="display:block;cursor:pointer;font-size:12px;">
-            <input type="checkbox" name="brincos" value="{{ a.brinco }}"> [ ] {{ a.brinco }} - {{ a['Brinco Cor'] }}
-          </label>
-          {% endfor %}
-        </div>
-      </div>
+  <label>BRINCOS</label>
+
+  <input type="text" id="busca-brinco" placeholder="Buscar brinco..." style="width:100%; padding:8px; margin-bottom:8px; border:1px solid #ddd; border-radius:6px;">
+
+  <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+    <button type="button" id="btn-marcar-todos" style="padding:6px 10px; border-radius:6px;" class="btn btn-outline btn-sm">Marcar todos</button>
+    <button type="button" id="btn-desmarcar-todos" style="padding:6px 10px; border-radius:6px;" class="btn btn-outline btn-sm">Desmarcar todos</button>
+    <span id="contador-brincos" style="font-weight:bold; font-size:12px;">0 selecionados</span>
+  </div>
+
+  <div style="border:1px solid var(--border); border-radius:8px; padding:6px; max-height:220px; overflow-y:auto; background:var(--surface);">
+    {% for a in animais if a.Status == 'Vivo' %}
+    <label class="linha-brinco" style="display:flex; gap:8px; padding:8px 6px; align-items:center; border-bottom:1px solid #f0f0f0; cursor:pointer; font-size:12px;">
+      <input type="checkbox" name="brincos" value="{{ a.brinco }}" style="width:18px; height:18px;">
+      <span>{{ a.brinco }} - {{ a['Brinco Cor'] }}</span>
+    </label>
+    {% endfor %}
+  </div>
+</div>
     </div>
     <button class="btn btn-primary" id="btn-mover">Mover</button>
   </form>
