@@ -192,29 +192,38 @@
 </div>
 
 <script>
-  // Toggle quem vai na movimentação
-  document.getElementById("quem")?.addEventListener("change", e => {
-    document.getElementById("campo-brincos").style.display = e.target.value === "brincos" ? "block" : "none";
-  });
+  // Toggle quem vai - mostra a lista quando for "Só alguns brincos"
+  const quem = document.getElementById("quem");
+  const campoBrincos = document.getElementById("campo-brincos");
+
+  function atualizarCampoBrincos() {
+    if (!quem || !campoBrincos) return;
+    // No seu HTML o valor é "brincos" quando é "Só alguns brincos"
+    campoBrincos.style.display = quem.value === "brincos" ? "block" : "none";
+  }
+  quem?.addEventListener("change", atualizarCampoBrincos);
+  atualizarCampoBrincos();
 
   // Mover gado sem recarregar
-  document.getElementById("btn-mover").addEventListener("click", e => {
+  document.getElementById("btn-mover")?.addEventListener("click", e => {
     e.preventDefault();
     const form = e.target.closest("form");
     const formData = new FormData(form);
+
     if (formData.get("quem") === "brincos") {
       const selected = Array.from(document.querySelectorAll('input[name="brincos"]:checked')).map(cb => cb.value);
+      if (selected.length === 0) {
+        alert("Selecione pelo menos 1 brinco");
+        return;
+      }
       formData.set("brincos", selected.join(","));
     }
+
     fetch(form.action, { method: "POST", body: formData })
       .then(response => {
         if (response.ok) {
           alert("Gado movido com sucesso!");
-          location.reload(); // Pedido original: "Sem recarregar a página"
-          // O usuário pediu "Sem recarregar a página".
-          // Se eu não recarregar, preciso atualizar a página dinamicamente.
-          // Tentar atualizar sem reload:
-          // window.location.reload(); // Removido para atender "sem recarregar"
+          // SEM location.reload() aqui, era isso que recarregava
         } else {
           alert("Erro ao mover gado.");
         }
