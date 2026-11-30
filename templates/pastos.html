@@ -190,7 +190,7 @@
   <div style="border:1px solid var(--border); border-radius:8px; padding:6px; max-height:220px; overflow-y:auto; background:var(--surface);">
     {% for a in animais if a.Status == 'Vivo' %}
     <label class="linha-brinco" style="display:flex; gap:8px; padding:8px 6px; align-items:center; border-bottom:1px solid #f0f0f0; cursor:pointer; font-size:12px;">
-      <input type="checkbox" name="brincos" value="{{ a['Brinco Cor'] }} {{ '%02d' | format(a['Brinco Nº']) if a['Brinco Nº'] is not none else '??' }}" style="width:18px; height:18px;">
+      <input type="checkbox" name="brincos" value="{{ a['Brinco Cor'] }} {{ '%02d' | format(a['Brinco Nº']) if a['Brinco Nº'] is not none else '??' }} #{{ a['ID'] }}" style="width:18px; height:18px;">
       <span>{{ a['Brinco Cor'] }} {{ '%02d' | format(a['Brinco Nº']) if a['Brinco Nº'] is not none else '??' }} ({{ a['Categoria'] or 'Animal' }})</span>
     </label>
     {% endfor %}
