@@ -127,19 +127,7 @@
     <button type="button" class="btn btn-outline btn-sm" id="btn-focar-pasto">🎯 Mostrar selecionado</button>
     {% endif %}
     <button type="button" class="btn btn-outline btn-sm" id="btn-abrir-kmz">📂 Importar KMZ</button>
-  </div>
-
-  <!-- Botão de demarcação rápida por GPS -->
-  <div style="margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap;">
-    <button type="button" class="btn btn-primary btn-sm" id="btn-soltar-pin-gps" style="background:#17834a; flex:1; min-height:44px; font-weight:700;">
-      📍 Soltar PIN aqui, onde eu estou (GPS)
-    </button>
-  </div>
-
-  <!-- Faixa fixa de status da demarcação -->
-  <div id="faixa-demarcacao" style="display:none; margin-bottom:10px; padding:10px 14px; background:#142a21; color:#fff; border-radius:8px; font-size:13px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-    <div>Área até agora: <strong id="demarc-area">0,00</strong> ha | PINs: <strong id="demarc-pins">0</strong></div>
-    <div id="demarc-msg" style="color:#f5b942; font-weight:600;">Toque no mapa ou use o GPS para soltar os PINs</div>
+    <span class="muted mapa-text" style="align-self:center">Use + no mapa para desenhar um pasto ou importe .kmz</span>
   </div>
 
   <form method="post" action="{{ url_for('importar_kmz') }}" enctype="multipart/form-data" id="form-kmz" style="display:none;margin-bottom:12px;padding:12px;background:var(--bg-2,#f8f9fa);border:1px dashed var(--accent,#4363d8);border-radius:8px">
@@ -155,14 +143,14 @@
     </div>
   </form>
 
-  <div class="mapa-shell">
+  <div class="mapa-shell" style="display:none">
     <div id="mapa" aria-label="Mapa de satélite dos pastos"></div>
     <div id="painel-desenho-tools" style="display:none; position:absolute; top:12px; left:60px; z-index:1000; background:var(--surface); padding:8px 12px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,.2); gap:8px; align-items:center;">
       <span style="font-size:12px; font-weight:700">✏️ Desenhando pasto...</span>
       <button type="button" class="btn btn-outline btn-sm" id="btn-desfazer-ponto">↩️ Desfazer último ponto</button>
       <button type="button" class="btn btn-outline btn-sm" id="btn-cancelar-desenho" style="color:var(--danger)">✕ Cancelar</button>
     </div>
-    <button type="button" class="mapa-fab" id="btn-add-pasto" aria-label="Desenhar novo pasto" title="Desenhar novo pasto" style="display:none !important;">
+    <button type="button" class="mapa-fab" id="btn-add-pasto" aria-label="Desenhar novo pasto" title="Desenhar novo pasto" style="display:none">
       <span aria-hidden="true">+</span><span class="mapa-fab-label" aria-hidden="true">Novo pasto</span>
     </button>
   </div>
