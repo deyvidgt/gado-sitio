@@ -79,3 +79,4 @@ docs/
 secret_key.txt
 gado-dados/
 tests/.worktrees/
+.worktrees/

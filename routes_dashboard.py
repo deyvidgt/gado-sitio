@@ -355,6 +355,13 @@ def dashboard():
                 f"Valor atual do rebanho {rebanho_est.get('valor_total', 0):,.2f}"
             ).replace(",", "X").replace(".", ",").replace("X", ".")
 
+        # v5.30 Onda 1 — Explicar resultado realizado negativo
+        if r.get("resultado_realizado", 0) < 0:
+            r["explicacao_resultado"] = (
+                f"Por que está negativo? Receita R$ {r.get('total_vend', 0):,.2f} "
+                f"vs Custo Total R$ {r.get('total_custo', 0):,.2f}"
+            ).replace(",", "X").replace(".", ",").replace("X", ".")
+
     from insumos import previsao_todos
     insumos = previsao_todos(dados["Visitas"], dados["Gastos"], _agora())
     try:
@@ -397,7 +404,15 @@ def dashboard():
     # Adiciona pastos se a rota existir
     if pastos_disponivel:
         acoes_rapidas.insert(2, ("🗺️ Mover pasto", "pastos"))
-    atencao_agora = alertas + extras.get("repro", [])
+    # v5.30 Onda 1 — Deduplicação de alertas
+    _raw_atencao = alertas + extras.get("repro", [])
+    atencao_agora = []
+    seen = set()
+    for a in _raw_atencao:
+        key = a.get("msg") or a.get("texto")
+        if key not in seen:
+            atencao_agora.append(a)
+            seen.add(key)
 
     # Cards clicáveis do painel (v5.6)
     cards = _cards_painel(dados, r, extras)
