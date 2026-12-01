@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Dashboard de Gestão e KPIs — Metodologia Inttegra{% endblock %}
+{% block page_title %}🏆 Dashboard Gerencial & KPIs (Metodologia Inttegra / Antonio Chaker){% endblock %}
+
+{% block content %}
+<div style="max-width:1200px;margin:0 auto;padding:20px">
+
+  <div class="card mb-4">
+    <h3>Simulador de Eficiência e Rentabilidade por Hectare</h3>
+    <p style="color:var(--text-3);font-size:13px;margin-top:4px">
+      Avalie o desempenho da sua fazenda com base nos indicadores de elite da pecuária de corte (EBITDA, COE, COT e @/ha/ano).
+    </p>
+
+    <form method="POST" style="margin-top:16px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Área de Pastagem (ha)</label>
+          <input type="number" name="area_ha" value="250" style="width:100%;padding:8px;border:1px solid var(--cream-dk);border-radius:4px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Ganho de Peso Total (kg)</label>
+          <input type="number" name="peso_ganho_total" value="15000" style="width:100%;padding:8px;border:1px solid var(--cream-dk);border-radius:4px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Receita Bruta Vendas (R$)</label>
+          <input type="number" name="receita_bruta" value="180000" style="width:100%;padding:8px;border:1px solid var(--cream-dk);border-radius:4px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Custos Operacionais - COE (R$)</label>
+          <input type="number" name="custos_operacionais" value="95000" style="width:100%;padding:8px;border:1px solid var(--cream-dk);border-radius:4px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Custos Não Desembolsáveis (R$)</label>
+          <input type="number" name="custos_nao_desembolsaveis" value="15000" style="width:100%;padding:8px;border:1px solid var(--cream-dk);border-radius:4px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Valor Rebanho Início (R$)</label>
+          <input type="number" name="rebanho_inicio" value="300000" style="width:100%;padding:8px;border:1px solid var(--cream-dk);border-radius:4px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px">Valor Rebanho Fim (R$)</label>
+          <input type="number" name="rebanho_fim" value="340000" style="width:100%;padding:8px;border:1px solid var(--cream-dk);border-radius:4px" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:16px;width:100%">🔍 Calcular KPIs Inttegra</button>
+    </form>
+  </div>
+
+  {% if resultado %}
+  <div class="row mb-4" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px">
+    <div class="card border-success">
+      <div class="card-body">
+        <h5 class="card-title text-success">Produtividade Física</h5>
+        <p class="display-6 fw-bold">{{ resultado.arrobas_por_ha }} <small class="fs-6">@/ha/ano</small></p>
+        <p class="text-muted mb-0">Benchmark Top 10%: > 15 @/ha</p>
+      </div>
+    </div>
+
+    <div class="card border-primary">
+      <div class="card-body">
+        <h5 class="card-title text-primary">Margem EBITDA</h5>
+        <p class="display-6 fw-bold">{{ resultado.margem_ebitda }}%</p>
+        <p class="text-muted mb-0">EBITDA: R$ {{ resultado.ebitda_pecuario }}</p>
+      </div>
+    </div>
+
+    <div class="card border-info">
+      <div class="card-body">
+        <h5 class="card-title text-info">Lucro Líquido / ha</h5>
+        <p class="display-6 fw-bold">R$ {{ resultado.lucro_por_ha }}</p>
+        <p class="text-muted mb-0">Retorno por hectare/ano</p>
+      </div>
+    </div>
+
+    <div class="card border-warning">
+      <div class="card-body">
+        <h5 class="card-title text-warning">Classificação</h5>
+        <h4 class="mt-2 fw-bold text-dark">{{ resultado.classificacao }}</h4>
+        <p class="text-muted mb-0" style="font-size:12px">COE/ha: R$ {{ resultado.coe_por_ha }} | COT/ha: R$ {{ resultado.cot_por_ha }}</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div style="text-align:center">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">← Voltar ao Dashboard</a>
+  </div>
+
+</div>
+{% endblock %}

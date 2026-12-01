@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-bluetooth-b text-primary"></i> Leitor RFID & Balança via Web Bluetooth (Curral)</h2>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Conexão em Tempo Real no Tronco</h5>
+            <p class="card-text">Conecte o bastão de leitura RFID (Allflex/Tru-Test) ou a balança eletrônica diretamente pelo navegador móvel sem cabos.</p>
+            <button id="btnConnect" class="btn btn-primary btn-lg"><i class="fas fa-link"></i> Conectar Dispositivo Bluetooth</button>
+            <div id="statusConexao" class="mt-3 text-muted">Status: Desconectado</div>
+        </div>
+    </div>
+    
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">Últimas Leituras Capturadas no Curral</h5>
+            <table class="table table-striped mt-3">
+                <thead>
+                    <tr>
+                        <th>Horário</th>
+                        <th>Brinco RFID / ID</th>
+                        <th>Peso Capturado</th>
+                        <th>Lote</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaLeituras">
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Aguardando leituras do bastão RFID...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('btnConnect').addEventListener('click', async () => {
+    try {
+        const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ['battery_service']
+        });
+        document.getElementById('statusConexao').innerHTML = `Status: Conectado a <b>${device.name || 'Dispositivo Bluetooth'}</b>`;
+        alert('Dispositivo conectado com sucesso!');
+    } catch (error) {
+        console.error('Erro bluetooth:', error);
+        alert('Conexão Bluetooth cancelada ou não suportada neste navegador.');
+    }
+});
+</script>
+{% endblock %}

@@ -59,6 +59,18 @@ from routes_animais import *    # noqa: F401, F403
 # v5.6 — Gráficos de crescimento (GMD) do animal
 from routes_pesagem import *    # noqa: F401, F403
 
+# Novos Módulos Avançados (Opções A, B, E, F)
+from routes_avancado_af import bp_avancado_af
+app.register_blueprint(bp_avancado_af)
+
+# Módulo Leiteiro Avançado: Expedição e Qualidade do Tanque (LeiGado inspired)
+from routes_tanque_leite import bp_tanque
+app.register_blueprint(bp_tanque)
+
+# Módulo Gerencial de Alta Performance (Inttegra / Antonio Chaker KPIs)
+from routes_inttegra import bp_inttegra
+app.register_blueprint(bp_inttegra)
+
 # v5.20 — Estimação de Peso por Foto / Biometria Bovina
 from routes_estimar_peso import * # noqa: F401, F403
 

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-chart-line text-success"></i> Painel Preditivo de Mercado & Projeção de Venda</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Cotação Atual</h5>
+                    <p class="display-6">R$ {{ mercado.atual.boi_arroba }} <small class="text-muted fs-6">/@</small></p>
+                    <p class="mb-0">Bezerro: R$ {{ mercado.atual.bezerro }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-success">
+                <div class="card-body">
+                    <h5 class="card-title text-success">Projeção 6 Meses</h5>
+                    <p class="display-6">R$ {{ mercado['6_meses'].boi_arroba }} <small class="text-muted fs-6">/@</small></p>
+                    <p class="text-success fw-bold mb-0">{{ mercado['6_meses'].tendencia }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-info">
+                <div class="card-body">
+                    <h5 class="card-title text-info">Recomendação IA</h5>
+                    <h4 class="mt-3 text-dark">{{ simulacao.recomendacao }}</h4>
+                    <p class="text-muted mb-0">Lucro 6m: R$ {{ simulacao.lucro_venda_6_meses }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">Simulação de Lote (Peso 450kg - Custo Produção R$ {{ simulacao.custo_producao_arroba }}/@)</h5>
+            <table class="table table-bordered mt-3">
+                <thead>
+                    <tr>
+                        <th>Cenário</th>
+                        <th>Preço da Arroba</th>
+                        <th>Receita Estimada</th>
+                        <th>Lucro Líquido Projetado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Venda Hoje</td>
+                        <td>R$ {{ mercado.atual.boi_arroba }}</td>
+                        <td>R$ {{ "%.2f" | format(simulacao.arrobas * mercado.atual.boi_arroba) }}</td>
+                        <td class="fw-bold text-primary">R$ {{ simulacao.lucro_venda_hoje }}</td>
+                    </tr>
+                    <tr class="table-success">
+                        <td>Venda em 6 Meses (Projetado)</td>
+                        <td>R$ {{ mercado['6_meses'].boi_arroba }}</td>
+                        <td>R$ {{ "%.2f" | format(simulacao.arrobas * mercado['6_meses'].boi_arroba) }}</td>
+                        <td class="fw-bold text-success">R$ {{ simulacao.lucro_venda_6_meses }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

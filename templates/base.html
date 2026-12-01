@@ -876,6 +876,11 @@
       <a href="{{ url_for('ia_predicoes') }}" class="drawer-link" style="font-size:13px;padding-left:28px">  🤖 IA Preditiva</a>
       {% endif %}
 
+      <!-- ═══ RECURSOS AVANÇADOS (Opções A, B, E, F) ═══ -->
+      <div class="nav-group-title">🚀 Recursos Avançados FarmTell</div>
+      <a href="{{ url_for('avancado_af.curral_bluetooth') }}" class="drawer-link">📡 Curral Bluetooth & RFID (Opção A)</a>
+      <a href="{{ url_for('avancado_af.mercado_preditivo_view') }}" class="drawer-link">📈 Mercado Preditivo & Venda (Opção E)</a>
+
       <!-- ═══ SANIDADE & FARMÁCIA ═══ -->
       <div class="nav-group-title">Sanidade & Farmácia</div>
       {% if modulos.leite %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Expedição e Qualidade do Tanque de Leite — Sítio Santo Antonio{% endblock %}
+{% block page_title %}🥛 Painel de Expedição e Qualidade do Tanque de Leite{% endblock %}
+
+{% block content %}
+<div style="max-width:1200px;margin:0 auto;padding:20px">
+
+  <div class="row mb-4" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px">
+    <div class="card border-success">
+      <div class="card-body">
+        <h5 class="card-title text-success">Volume Total Expedido</h5>
+        <p class="display-6 fw-bold">{{ resumo.total_litros }} L</p>
+        <p class="text-muted mb-0">Soma das últimas coletas registradas</p>
+      </div>
+    </div>
+    
+    <div class="card border-primary">
+      <div class="card-body">
+        <h5 class="card-title text-primary">Média Ponderada CCS</h5>
+        <p class="display-6 fw-bold">{{ resumo.media_ccs }} <small class="fs-6">cél/mL</small></p>
+        <p class="text-muted mb-0">Contagem de Células Somáticas</p>
+      </div>
+    </div>
+
+    <div class="card border-info">
+      <div class="card-body">
+        <h5 class="card-title text-info">Média Ponderada CPP</h5>
+        <p class="display-6 fw-bold">{{ resumo.media_cpp }} <small class="fs-6">UFC/mL</small></p>
+        <p class="text-muted mb-0">Contagem Padrão em Placas</p>
+      </div>
+    </div>
+
+    <div class="card border-warning">
+      <div class="card-body">
+        <h5 class="card-title text-warning">Status de Qualidade</h5>
+        <h4 class="mt-2 fw-bold text-dark">{{ resumo.status_qualidade }}</h4>
+        <p class="text-muted mb-0" style="font-size:12px">{{ resumo.alerta }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h3 class="card-title mb-3">Histórico de Coletas para o Laticínio</h3>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Lote / Origem</th>
+            <th>Volume (Litros)</th>
+            <th>CCS (cél/mL)</th>
+            <th>CPP (UFC/mL)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in coletas %}
+          <tr>
+            <td>{{ c.data }}</td>
+            <td>{{ c.lote }}</td>
+            <td class="fw-bold">{{ c.litros }} L</td>
+            <td>{{ c.ccs }}</td>
+            <td>{{ c.cpp }}</td>
+            <td><span class="badge bg-success">Aprovado</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="text-align:center">
+    <a href="{{ url_for('painel_leite') }}" class="btn btn-outline">← Voltar ao Painel Leite</a>
+  </div>
+
+</div>
+{% endblock %}
