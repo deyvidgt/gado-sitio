@@ -610,6 +610,16 @@ def dashboard_novo_view():
         # 3. AVISOS & ALERTAS CONSOLIDADOS
         try:
             avisos = alertas_consolidados(dados)
+
+            # Alertas de Sanidade (Customizados)
+            import animais as A
+            janela_brucelose = A.janela_brucelose(A.carregar(), dados.get("Manejo"), _agora())
+            if janela_brucelose:
+                avisos.append({
+                    "icone": "⚠️",
+                    "texto": f"{len(janela_brucelose)} fêmeas na janela de vacina de brucelose",
+                    "link": url_for('curral_sanitario')
+                })
         except Exception as e:
             app.logger.debug(f"Alertas consolidados falhou: {e}")
             avisos = []
