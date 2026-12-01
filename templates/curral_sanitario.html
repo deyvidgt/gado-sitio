@@ -14,13 +14,15 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
       <div class="form-group" style="margin-bottom:16px">
-        <label style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Animal Específico (Opcional - Vazio = Rebanho Todo)</label>
-        <input type="text" name="brinco" list="lista-vacas" placeholder="ex: Amarelo 21 ou #A0001" style="width:100%;padding:10px;border:1px solid var(--cream-dk);border-radius:6px;font-size:14px">
-        <datalist id="lista-vacas">
-          {% for _, v in vacas.iterrows() %}
-          <option value="{{ v['Brinco Cor'] }} {{ v['Brinco Nº'] }} (#{{ v['ID'] }})">
-          {% endfor %}
-        </datalist>
+        <label style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Animal (Brinco)</label>
+        <div style="max-height:150px;overflow-y:auto;border:1px solid var(--cream-dk);padding:8px;border-radius:6px;background:white;">
+            {% for _, v in vacas.iterrows() %}
+            <label style="display:block;cursor:pointer;font-size:12px;">
+                <input type="checkbox" name="brinco" value="{{ v['Brinco Cor'] }} {{ v['Brinco Nº'] }} (#{{ v['ID'] }})">
+                {{ v['Brinco Cor'] }} {{ v['Brinco Nº'] }} (#{{ v['ID'] }})
+            </label>
+            {% endfor %}
+        </div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">

@@ -100,7 +100,7 @@ def curral_sanitario():
 
     if request.method == "POST":
         _validar_csrf()
-        brinco = request.form.get("brinco", "").strip()
+        brincos_selecionados = request.form.getlist("brinco")
         produto = request.form.get("produto", "").strip()
         lote_med = request.form.get("lote_medicamento", "").strip()
         carencia_dias = request.form.get("carencia", "0")
@@ -109,30 +109,34 @@ def curral_sanitario():
         try:
             if not produto:
                 raise ValueError("Informe o nome da vacina ou medicamento.")
-            
-            ref_texto = "Rebanho todo"
-            if brinco:
-                refs, erros = A.resolver_texto(brinco)
-                if erros or not refs:
-                    raise ValueError(f"Animal '{brinco}' não encontrado.")
-                id_animal = A.ids_de(refs[0])[0]
-                animal_obj = A.por_id(df_animais, id_animal)
-                brinco_fmt = A.fmt_brinco(animal_obj["Brinco Cor"], animal_obj["Brinco Nº"]) if animal_obj else id_animal
-                ref_texto = f"{brinco_fmt} #{id_animal}"
 
             fazer_backup_seguro()
-            linha = [
-                data,
-                "Sanitário / Vacina",
-                ref_texto,
-                f"Aplicação de {produto} (Lote: {lote_med}). Carência: {carencia_dias} dias.",
-                produto,
-                "",
-                _membro_logado(),
-                "",
-                _agora().isoformat(),
-            ]
-            db.salvar_linha("Manejo", linha)
+
+            if not brincos_selecionados:
+                linha = [
+                    data, "Sanitário / Vacina", "Rebanho todo",
+                    f"Aplicação de {produto} (Lote: {lote_med}). Carência: {carencia_dias} dias.",
+                    produto, "", _membro_logado(), "", _agora().isoformat(),
+                ]
+                db.salvar_linha("Manejo", linha)
+            else:
+                for brinco in brincos_selecionados:
+                    refs, erros = A.resolver_texto(brinco)
+                    if erros or not refs:
+                        continue
+
+                    id_animal = A.ids_de(refs[0])[0]
+                    animal_obj = A.por_id(df_animais, id_animal)
+                    brinco_fmt = A.fmt_brinco(animal_obj["Brinco Cor"], animal_obj["Brinco Nº"]) if animal_obj else id_animal
+                    ref_texto = f"{brinco_fmt} #{id_animal}"
+
+                    linha = [
+                        data, "Sanitário / Vacina", ref_texto,
+                        f"Aplicação de {produto} (Lote: {lote_med}). Carência: {carencia_dias} dias.",
+                        produto, "", _membro_logado(), "", _agora().isoformat(),
+                    ]
+                    db.salvar_linha("Manejo", linha)
+
             flash(f"💉 Aplicação de {produto} registrada com sucesso!", "success")
             return redirect(url_for("curral_sanitario"))
         except ValueError as e:
