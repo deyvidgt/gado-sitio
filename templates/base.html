@@ -11,11 +11,10 @@
   <meta name="description" content="Sistema de gestão pecuária Sítio Santo Antonio.">
   <meta name="offline-usuario" content="{{ session.get('usuario', '') }}">
   <meta name="offline-sitio" content="{{ sitio_atual or '' }}">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon.png') }}">
+  <link rel="icon" type="image/x-icon" href="/static/icons/favicon.ico">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.json">
   <title>{% block title %}Gado — Sítio Santo Antonio{% endblock %}</title>
-  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
-  <link rel="apple-touch-icon" href="/static/icon192.png">
-  <link rel="manifest" href="/manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/design-tokens.css">
