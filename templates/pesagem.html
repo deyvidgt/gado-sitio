@@ -120,6 +120,7 @@
           <a href="{{ url_for('ficha_animal', id_=r.id) }}">{{ r.brinco }}</a></b>
         <span class="muted">{{ r.categoria or 'Animal' }} · {{ NOMES.get(r.dono, r.dono) }}
           {% if r.peso %}· último {{ '%.0f' % r.peso.kg }} kg em {{ r.peso.data|data_br }}{% else %}· nunca pesado{% endif %}</span>
+          <div style="margin-top:4px"><a href="{{ url_for('peso_foto', id_=r.id) }}" class="btn btn-outline btn-sm" style="font-size:11px; padding:2px 6px;">📷 Estimar por foto</a></div>
       </div>
       <input type="text" name="peso_{{ r.id }}" inputmode="decimal" placeholder="kg" autocomplete="off"
              aria-label="Peso de {{ r.brinco }} em kg"
