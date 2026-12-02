@@ -13,6 +13,7 @@ from calculos import (
 )
 from config import (TIPOS_GASTO, TIPOS_MANEJO, MEMBROS, NOMES_MEMBROS, COLUNAS_VENDAS, COLUNAS_COMPRAS,
                     TIPOS_COM_PRODUTO, INSUMOS, CATEGORIAS_GASTO, CAUSAS_MORTIS)
+import animais
 from gastos import categoria_legada
 from extensions import (
     app, _agora, _validar_csrf, login_required,
@@ -641,9 +642,15 @@ def novo_manejo():
     dados   = _get_dados_cache()
     estoque = calcular_estoque(dados["Compras"], dados["Vendas"], dados["Manejo"])
     lotes_ativos = [l for l in estoque_medicamentos.lotes_ativos() if not l["vencido"]]
+    df_animais = animais.carregar()
     if request.method == "POST":
         _validar_csrf()
         f = request.form
+
+        # Processar seleção de animais via checkbox (brincos_checkbox)
+        brincos_checkbox = f.getlist("brincos_checkbox")
+        brincos_refs = "; ".join(brincos_checkbox) if brincos_checkbox else ""
+
         # "Perda De" só faz sentido quando o manejo é Morte/Perda
         perda_de = f.get("perda_de", "") if f.get("tipo") == "Morte/Perda" else ""
         nasc_de  = f.get("nascimento_de", "") if f.get("tipo") == "Nascimento" else ""
@@ -656,13 +663,16 @@ def novo_manejo():
         if f.get("tipo") in TIPOS_COM_PRODUTO and not produto:
             flash("Informe qual remédio/produto foi usado.", "error")
             return redirect(url_for("novo_manejo"))
-        form, erro = _brincos_do_form(f)
-        if erro:
-            flash(erro, "error")
+
+        # Validar: se houver animais selecionados, qtd cabeças deve bater
+        cabecas_form = _int_form(f.get("cabecas"))
+        if brincos_checkbox and cabecas_form != len(brincos_checkbox):
+            flash(f"Quantidade de cabeças ({cabecas_form}) não confere com animais selecionados ({len(brincos_checkbox)}).", "error")
             return redirect(url_for("novo_manejo"))
 
         lote_id = f.get("lote_id", "").strip()
         quantidade_uso = parse_valor(f.get("quantidade_uso", 0))
+        pasto_destino = f.get("pasto", "") if f.get("tipo") == "Movimentação de Pasto" else ""
 
         if lote_id and quantidade_uso > 0:
             try:
@@ -678,24 +688,46 @@ def novo_manejo():
             except ValueError as err:
                 flash(f"Atenção no estoque: {err}", "warning")
 
-        salvar_linha("Manejo", [f.get("data") or _agora().strftime("%d/%m/%Y"), f.get("tipo"), _int_form(f.get("cabecas")),
+        salvar_linha("Manejo", [f.get("data") or _agora().strftime("%d/%m/%Y"), f.get("tipo"), cabecas_form,
                                 f.get("descricao", "").strip(), f.get("responsavel", ""),
-                                perda_de, produto, nasc_de, form["brincos_refs"], "", "",
+                                perda_de, produto, nasc_de, brincos_refs, "", "",
                                 causa_mortis, laudo, lote_id, quantidade_uso])
         # TAREFA 5 — Sincronizar Tratamiento Veterinario / Vacunación con Doenças
-        _sincronizar_manejo_para_doencas(f, form["brincos_refs"])
+        _sincronizar_manejo_para_doencas(f, brincos_refs)
         # v5.8 — coleta automática de dados para indicadores
         processar_manejo_automatico(
             tipo_manejo=f.get("tipo", ""),
-            brincos_str=form["brincos_refs"],
+            brincos_str=brincos_refs,
             descricao=f.get("descricao", "").strip(),
-            pasto_id=f.get("pasto", ""),
-            qtd_cabecas=_int_form(f.get("cabecas"))
+            pasto_id=pasto_destino,
+            qtd_cabecas=cabecas_form
         )
+
+        # Se for Movimentação de Pasto, atualizar o pasto dos animais
+        if f.get("tipo") == "Movimentação de Pasto" and brincos_refs and pasto_destino:
+            ids_animais = animais.ids_de(brincos_refs)
+            if ids_animais:
+                df_animais_all = animais.carregar()
+                for animal_id in ids_animais:
+                    idx_animal = df_animais_all.index[df_animais_all["ID"] == animal_id]
+                    if len(idx_animal) > 0:
+                        df_animais_all.at[idx_animal[0], "Pasto"] = pasto_destino
+                animais._gravar(df_animais_all)
+                flash(f"Pasto atualizado para {pasto_destino} em {len(ids_animais)} animal(is).", "success")
+
+        # Se for Morte/Perda, dar baixa nos animais marcados
+        if f.get("tipo") == "Morte/Perda" and brincos_refs:
+            ids_animais = animais.ids_de(brincos_refs)
+            if ids_animais:
+                animais.dar_baixa(ids_animais, "Morto", f.get("data") or _agora().strftime("%d/%m/%Y"),
+                                  f.get("responsavel", ""), registrar_morte=True,
+                                  motivo=f.get("descricao", ""), causa_mortis=causa_mortis, laudo=laudo)
+                flash(f"Baixa realizada em {len(ids_animais)} animal(is) por Morte/Perda.", "success")
+
         from alertas_whatsapp import avisar_manejo
         from routes_visitas import _enviar_avisos_depois
         from routes_animais import _membro_logado
-        avisar_manejo(f.get("tipo", ""), _int_form(f.get("cabecas")), form["brincos_refs"],
+        avisar_manejo(f.get("tipo", ""), cabecas_form, brincos_refs,
                       perda_de or nasc_de, f.get("descricao", ""),
                       registrado_por=_membro_logado() or f.get("responsavel", ""))
         flash(f"Manejo registrado! ({f.get('tipo')})", "success")
@@ -707,6 +739,7 @@ def novo_manejo():
                            lotes_ativos=lotes_ativos,
                            produtos_usados=_produtos_usados(dados["Manejo"]),
                            produtos_sugeridos=_produtos_sugeridos(_produtos_usados(dados["Manejo"])),
+                           animais=df_animais,
                            hoje=_agora().strftime("%Y-%m-%d"))
 
 
@@ -717,20 +750,40 @@ def editar_manejo(idx):
     df      = carregar_aba("Manejo")
     estoque = calcular_estoque(dados["Compras"], dados["Vendas"], dados["Manejo"])
     lotes_ativos = [l for l in estoque_medicamentos.lotes_ativos() if not l["vencido"]]
+    df_animais = animais.carregar()
     if df.empty or idx >= len(df):
         flash("Registro não encontrado.", "error")
         return redirect(url_for("manejo"))
     if request.method == "POST":
         _validar_csrf()
         f = request.form
-        form, erro = _brincos_do_form(f, df.iloc[idx].get("Brincos"))
-        if erro:
-            flash(erro, "error")
+
+        # Processar seleção de animais via checkbox (brincos_checkbox)
+        brincos_checkbox = f.getlist("brincos_checkbox")
+        brincos_refs = "; ".join(brincos_checkbox) if brincos_checkbox else ""
+
+        # Validar: se houver animais selecionados, qtd cabeças deve bater
+        cabecas_form = _int_form(f.get("cabecas"))
+        if brincos_checkbox and cabecas_form != len(brincos_checkbox):
+            flash(f"Quantidade de cabeças ({cabecas_form}) não confere com animais selecionados ({len(brincos_checkbox)}).", "error")
             return redirect(url_for("editar_manejo", idx=idx))
-        fazer_backup()
-        _limpar_backups_antigos()
+
+        # "Perda De" só faz sentido quando o manejo é Morte/Perda
+        perda_de = f.get("perda_de", "") if f.get("tipo") == "Morte/Perda" else ""
+        nasc_de  = f.get("nascimento_de", "") if f.get("tipo") == "Nascimento" else ""
+        causa_mortis = f.get("causa_mortis", "") if f.get("tipo") == "Morte/Perda" else ""
+        laudo = f.get("laudo", "").strip() if f.get("tipo") == "Morte/Perda" else ""
+        if f.get("tipo") == "Morte/Perda" and causa_mortis not in CAUSAS_MORTIS:
+            flash("Selecione a causa da morte.", "error")
+            return redirect(url_for("editar_manejo", idx=idx))
+        produto = _produto_do_form(f)
+        if f.get("tipo") in TIPOS_COM_PRODUTO and not produto:
+            flash("Informe qual remédio/produto foi usado.", "error")
+            return redirect(url_for("editar_manejo", idx=idx))
+
         lote_id = f.get("lote_id", "").strip()
         quantidade_uso = parse_valor(f.get("quantidade_uso", 0))
+        pasto_destino = f.get("pasto", "") if f.get("tipo") == "Movimentação de Pasto" else ""
 
         if lote_id and quantidade_uso > 0:
             try:
@@ -746,33 +799,51 @@ def editar_manejo(idx):
                 flash(f"Atenção no estoque: {err}", "warning")
 
         updates = {
-            "Brincos":     form["brincos_refs"],
+            "Brincos":     brincos_refs,
             "Data":        _data_form(f.get("data", "")),
             "Tipo":        f.get("tipo",""),
-            "Qtd Cabeças": _int_form(f.get("cabecas")),
+            "Qtd Cabeças": cabecas_form,
             "Descrição":   f.get("descricao","").strip(),
             "Responsável": f.get("responsavel",""),
-            "Perda De":    f.get("perda_de", "") if f.get("tipo") == "Morte/Perda" else "",
-            "Produto":     _produto_do_form(f),
-            "Nascimento De": f.get("nascimento_de", "") if f.get("tipo") == "Nascimento" else "",
-            "Causa Mortis": f.get("causa_mortis", "") if f.get("tipo") == "Morte/Perda" else "",
-            "Laudo/Observações": f.get("laudo", "").strip() if f.get("tipo") == "Morte/Perda" else "",
+            "Perda De":    perda_de,
+            "Produto":     produto,
+            "Nascimento De": nasc_de,
+            "Causa Mortis": causa_mortis,
+            "Laudo/Observações": laudo,
             "Lote ID Usado": lote_id,
             "Qtd Usada":     quantidade_uso,
         }
-        if f.get("tipo") == "Morte/Perda" and updates["Causa Mortis"] not in CAUSAS_MORTIS:
-            flash("Selecione a causa da morte.", "error")
-            return redirect(url_for("editar_manejo", idx=idx))
         _aplicar_updates(df, idx, updates)
         reescrever_aba("Manejo", df)
         # v5.8 — coleta automática de dados para indicadores (edição)
         processar_manejo_automatico(
             tipo_manejo=f.get("tipo", ""),
-            brincos_str=form["brincos_refs"],
+            brincos_str=brincos_refs,
             descricao=f.get("descricao", "").strip(),
-            pasto_id=f.get("pasto", ""),
-            qtd_cabecas=_int_form(f.get("cabecas"))
+            pasto_id=pasto_destino,
+            qtd_cabecas=cabecas_form
         )
+        # Se for Movimentação de Pasto, atualizar o pasto dos animais
+        if f.get("tipo") == "Movimentação de Pasto" and brincos_refs and pasto_destino:
+            ids_animais = animais.ids_de(brincos_refs)
+            if ids_animais:
+                df_animais_all = animais.carregar()
+                for animal_id in ids_animais:
+                    idx_animal = df_animais_all.index[df_animais_all["ID"] == animal_id]
+                    if len(idx_animal) > 0:
+                        df_animais_all.at[idx_animal[0], "Pasto"] = pasto_destino
+                animais._gravar(df_animais_all)
+                flash(f"Pasto atualizado para {pasto_destino} em {len(ids_animais)} animal(is).", "success")
+
+        # Se for Morte/Perda, dar baixa nos animais marcados
+        if f.get("tipo") == "Morte/Perda" and brincos_refs:
+            ids_animais = animais.ids_de(brincos_refs)
+            if ids_animais:
+                animais.dar_baixa(ids_animais, "Morto", f.get("data") or _agora().strftime("%d/%m/%Y"),
+                                  f.get("responsavel", ""), registrar_morte=True,
+                                  motivo=f.get("descricao", ""), causa_mortis=causa_mortis, laudo=laudo)
+                flash(f"Baixa realizada em {len(ids_animais)} animal(is) por Morte/Perda.", "success")
+
         flash("Manejo atualizado!", "success")
         return redirect(url_for("manejo"))
     row = df.iloc[idx].to_dict()
@@ -792,6 +863,7 @@ def editar_manejo(idx):
                            lotes_ativos=lotes_ativos,
                            produtos_usados=_produtos_usados(df),
                            produtos_sugeridos=_produtos_sugeridos(_produtos_usados(df)),
+                           animais=df_animais,
                            hoje=_agora().strftime("%Y-%m-%d"))
 
 

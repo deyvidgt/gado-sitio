@@ -168,7 +168,6 @@ TIPOS_MANEJO = [
     "Vacina Brucelose",       # fêmeas de 3 a 8 meses (campanha IMA)
     "Vacinação",              # outras vacinas (registros antigos também usam este)
     "Vermifugação",
-    "Pesagem",
     "Morte/Perda",
     "Nascimento",
     "Tratamento Veterinário",
@@ -276,6 +275,8 @@ COLUNAS_ANIMAIS = [
     "Uso Produtivo", "Situação Leite", "Último Parto",
     # NOVO v5.10: genética (melhoramento) — Pai, Genótipo para simulação de endogamia
     "Pai", "Genótipo",
+    # NOVO: Pasto atual do animal (para Movimentação de Pasto)
+    "Pasto",
 ]
 
 # v4.4 — Fotos dos animais (arquivos no Google Drive; aqui só os dados de cada foto).

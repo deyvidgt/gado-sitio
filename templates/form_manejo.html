@@ -18,16 +18,26 @@
         </div>
         <div class="form-group">
           <label>Tipo de Manejo</label>
-          <select name="tipo" required>
+          <select name="tipo" id="sel-tipo" required>
             <option value="">Selecione...</option>
             {% for t in TIPOS %}
               <option value="{{ t }}" {{ 'selected' if modo == 'editar' and row and row.get('Tipo') == t }}>{{ t }}</option>
             {% endfor %}
           </select>
         </div>
+
+        <div class="form-group full" id="grupo-pasto" style="display:none">
+          <label>PARA QUAL PASTO?</label>
+          <select name="pasto" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)">
+            <option value="cima">Cima</option>
+            <option value="baixo_maior">Baixo Maior</option>
+            <option value="baixo_menor">Baixo Menor</option>
+          </select>
+        </div>
+
         <div class="form-group">
           <label>Qtd de Cabeças</label>
-          <input type="number" name="cabecas" min="0"
+          <input type="number" name="cabecas" min="0" id="inp-cabecas"
                  value="{{ row.get('Qtd Cabeças', estoque) if modo == 'editar' and row else estoque }}" required>
         </div>
         <div class="form-group">
@@ -118,13 +128,22 @@
             📄 Adicionar bula ou foto para este produto
           </a>
         </div>
-        <div class="form-group full">
+        <div class="form-group full" id="grupo-brincos">
           <label>Brincos dos animais — opcional</label>
-          <input type="text" name="brincos" id="inp-brincos" maxlength="400" autocomplete="off"
-                 value="{{ row.brincos_txt if modo == 'editar' and row else '' }}"
-                 placeholder="ex: amarelo 21, azul 12 — em branco = rebanho/lote sem brinco">
+          <div style="margin-bottom:8px">
+              <input type="text" id="filtro-animais" placeholder="🔍 Buscar animal..." style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border)">
+              <button type="button" class="btn btn-sm btn-outline" onclick="marcarTodos()" style="margin-top:4px">✅ Marcar Todos</button>
+          </div>
+          <div id="lista-brincos" style="max-height:200px;overflow-y:auto;border:1px solid var(--border);padding:8px;border-radius:6px;background:white;">
+              {% for _, a in animais.iterrows() %}
+              <label style="display:block;cursor:pointer;font-size:12px;padding:2px 0;">
+                  <input type="checkbox" name="brincos_checkbox" value="{{ a['Brinco Cor'] }} {{ a['Brinco Nº'] }} (#{{ a['ID'] }})">
+                  {{ a['Brinco Cor'] }} {{ a['Brinco Nº'] }} (#{{ a['ID'] }})
+              </label>
+              {% endfor %}
+          </div>
           <small style="color:var(--text-3);font-size:11px">
-            Fica no histórico de cada animal. Sem cor, vale se só houver um animal vivo com o número.
+            Selecione os animais. Em branco = rebanho/lote todo.
           </small>
         </div>
         <div class="form-group full">
@@ -146,20 +165,25 @@
 <script>
 (function () {
   const selTipo  = document.querySelector("select[name='tipo']");
+  const grpPasto = document.getElementById("grupo-pasto");
+  const grpBrincos = document.getElementById("grupo-brincos");
   const grpPerda = document.getElementById("grupo-perda");
   const grpCausa = document.getElementById("grupo-causa-morte");
   const grpLaudo = document.getElementById("grupo-laudo");
   const selCausa = document.getElementById("sel-causa-morte");
   const grpNasc  = document.getElementById("grupo-nasc");
-  // Em registro novo a quantidade vem com o rebanho todo (bom p/ vacina); em
-  // nascimento/morte isso induziria a registrar 28 bezerros — sugere 1.
   const inpQtd  = document.querySelector("input[name='cabecas']");
   const ESTOQUE = "{{ estoque }}";
-  // Preenchido pelo comando de voz: a quantidade dita/calculada vale como está.
   const NOVO    = {{ 'false' if modo == 'editar' else 'true' }} &&
                   new URLSearchParams(location.search).get("prefill") !== "1";
+
   function toggle() {
     const tipo = selTipo ? selTipo.value : "";
+    grpPasto.style.display = tipo === "Movimentação de Pasto" ? "" : "none";
+
+    // EXCEÇÃO - NÃO MOSTRA BRINCOS nesses 3 tipos
+    grpBrincos.style.display = (tipo === "Consumo" || tipo === "Temperatura" || tipo === "Nascimento") ? "none" : "";
+
     grpPerda.style.display = tipo === "Morte/Perda" ? "" : "none";
     grpCausa.style.display = tipo === "Morte/Perda" ? "" : "none";
     grpLaudo.style.display = tipo === "Morte/Perda" ? "" : "none";
@@ -173,13 +197,21 @@
   }
   if (selTipo) { selTipo.addEventListener("change", toggle); toggle(); }
 
-  // Com brincos, a quantidade passa a ser o nº de animais citados.
-  const inpBrincos = document.getElementById("inp-brincos");
-  if (inpBrincos && inpQtd) {
-    inpBrincos.addEventListener("change", () => {
-      const n = (inpBrincos.value.match(/\d+/g) || []).length;
-      if (n > 0) inpQtd.value = String(n);
+  // Checkbox list logic
+  const filtro = document.getElementById("filtro-animais");
+  const lista = document.getElementById("lista-brincos");
+  const checkboxes = lista.querySelectorAll('input[type="checkbox"]');
+
+  filtro.addEventListener("input", () => {
+    const termo = filtro.value.toLowerCase();
+    checkboxes.forEach(cb => {
+        const label = cb.parentElement.textContent.toLowerCase();
+        cb.parentElement.style.display = label.includes(termo) ? "" : "none";
     });
+  });
+
+  window.marcarTodos = function() {
+    checkboxes.forEach(cb => { cb.checked = true; });
   }
 
   // Remédio/produto: só para vacinas e vermifugação. Obrigatório ao registrar
@@ -195,7 +227,6 @@
   };
   const grpProd = document.getElementById("grupo-produto");
   const inpProd = document.getElementById("inp-produto");
-  const lista   = document.getElementById("lista-produtos");
   const dica    = document.getElementById("dica-produto");
   const grpEstoqueLote = document.getElementById("grupo-estoque-lote");
   const selLoteId = document.getElementById("sel-lote-id");
@@ -212,7 +243,6 @@
     if (grpQtdUso) grpQtdUso.style.display = mostra ? "" : "none";
     if (grpAtalhoBula) grpAtalhoBula.style.display = mostra ? "" : "none";
 
-    // Lógica para o SELECT de produtos
     const selProd = document.getElementById("sel-produto");
     const inpOutro = document.getElementById("inp-produto-outro");
     if (selProd) {
@@ -220,7 +250,6 @@
             inpOutro.style.display = selProd.value === "Outro" ? "" : "none";
             inpOutro.required = selProd.value === "Outro";
         });
-        // Inicializar estado
         inpOutro.style.display = selProd.value === "Outro" ? "" : "none";
     }
 
