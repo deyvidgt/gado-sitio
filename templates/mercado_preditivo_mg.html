@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Painel Preditivo de Mercado — Triângulo Mineiro{% endblock %}
+{% block page_title %}📈 Painel Preditivo de Mercado & Cotações Regionais (Triângulo Mineiro){% endblock %}
+
+{% block content %}
+<div style="max-width:1200px;margin:0 auto;padding:20px">
+
+  <!-- Formulário de Atualização de Preços da Região -->
+  <div class="card mb-4" style="background:var(--surface-2)">
+    <h3>⚙️ Atualizar Cotações da Minha Praça ({{ precos.regiao }})</h3>
+    <p style="font-size:13px;color:var(--text-3);margin-bottom:12px">Personalize os preços de referência vigentes em sua região do Triângulo Mineiro (Uberaba, Uberlândia, Ituiutaba, Araxá, etc.).</p>
+    
+    <form method="POST">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600">Praça / Região</label>
+          <input type="text" name="regiao" value="{{ precos.regiao }}" style="width:100%;padding:8px;border:1px solid var(--bg-2);border-radius:6px">
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600">Boi Gordo (R$/@)</label>
+          <input type="number" step="0.5" name="boi_gordo" value="{{ precos.boi_gordo }}" style="width:100%;padding:8px;border:1px solid var(--bg-2);border-radius:6px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600">Novilha Gorda (R$/@)</label>
+          <input type="number" step="0.5" name="novilha" value="{{ precos.novilha }}" style="width:100%;padding:8px;border:1px solid var(--bg-2);border-radius:6px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600">Vaca Gorda (R$/@)</label>
+          <input type="number" step="0.5" name="vaca_gorda" value="{{ precos.vaca_gorda }}" style="width:100%;padding:8px;border:1px solid var(--bg-2);border-radius:6px" required>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600">Bezerro (R$/cabeça)</label>
+          <input type="number" step="10" name="bezerro" value="{{ precos.bezerro }}" style="width:100%;padding:8px;border:1px solid var(--bg-2);border-radius:6px" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm mt-3">💾 Salvar Cotações Regionais</button>
+    </form>
+  </div>
+
+  <!-- Cards de Cotações Atuais por Categoria -->
+  <h3 class="mb-3">🏷️ Cotações Atuais na Região</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px" class="mb-4">
+    <div class="card border-success">
+      <div class="card-body">
+        <h5 class="card-title text-success">Boi Gordo</h5>
+        <p class="display-6 fw-bold">R$ {{ precos.boi_gordo }} <small class="fs-6">/@</small></p>
+        <p class="text-muted mb-0">Referência Praça MG</p>
+      </div>
+    </div>
+    <div class="card border-primary">
+      <div class="card-body">
+        <h5 class="card-title text-primary">Novilha Gorda</h5>
+        <p class="display-6 fw-bold">R$ {{ precos.novilha }} <small class="fs-6">/@</small></p>
+        <p class="text-muted mb-0">Terminação a pasto/confinamento</p>
+      </div>
+    </div>
+    <div class="card border-info">
+      <div class="card-body">
+        <h5 class="card-title text-info">Vaca Gorda</h5>
+        <p class="display-6 fw-bold">R$ {{ precos.vaca_gorda }} <small class="fs-6">/@</small></p>
+        <p class="text-muted mb-0">Descarte e terminação</p>
+      </div>
+    </div>
+    <div class="card border-warning">
+      <div class="card-body">
+        <h5 class="card-title text-warning">Bezerro (Desmama)</h5>
+        <p class="display-6 fw-bold">R$ {{ precos.bezerro }} <small class="fs-6">/cab</small></p>
+        <p class="text-muted mb-0">Reposição de curral</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela de Projeção de Mercado -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h3 class="card-title">🔮 Projeções Futuras (Tendência Regional)</h3>
+      <table class="table table-striped mt-3">
+        <thead>
+          <tr>
+            <th>Horizonte</th>
+            <th>Boi Gordo (@)</th>
+            <th>Novilha (@)</th>
+            <th>Vaca Gorda (@)</th>
+            <th>Bezerro (Cab.)</th>
+            <th>Tendência de Mercado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Atual</b></td>
+            <td>R$ {{ precos.boi_gordo }}</td>
+            <td>R$ {{ precos.novilha }}</td>
+            <td>R$ {{ precos.vaca_gorda }}</td>
+            <td>R$ {{ precos.bezerro }}</td>
+            <td><span class="badge bg-secondary">Base Vigente</span></td>
+          </tr>
+          <tr>
+            <td><b>Daqui a 3 Meses</b></td>
+            <td>R$ {{ projecoes['3_meses'].boi_gordo }}</td>
+            <td>R$ {{ projecoes['3_meses'].novilha }}</td>
+            <td>R$ {{ projecoes['3_meses'].vaca_gorda }}</td>
+            <td>R$ {{ projecoes['3_meses'].bezerro }}</td>
+            <td><span class="badge bg-primary">{{ projecoes['3_meses'].tendencia }}</span></td>
+          </tr>
+          <tr class="table-success">
+            <td><b>Daqui a 6 Meses</b></td>
+            <td>R$ {{ projecoes['6_meses'].boi_gordo }}</td>
+            <td>R$ {{ projecoes['6_meses'].novilha }}</td>
+            <td>R$ {{ projecoes['6_meses'].vaca_gorda }}</td>
+            <td>R$ {{ projecoes['6_meses'].bezerro }}</td>
+            <td><span class="badge bg-success">{{ projecoes['6_meses'].tendencia }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="text-align:center">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">← Voltar ao Dashboard</a>
+  </div>
+
+</div>
+{% endblock %}
