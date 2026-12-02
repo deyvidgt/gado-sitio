@@ -175,11 +175,11 @@
         <select name="pasto" required>{% for p in pastos %}<option value="{{ p.id }}">{{ p.nome }}</option>{% endfor %}</select></div>
       <div class="form-group"><label>Data</label><input type="date" name="data" value="{{ hoje }}"></div>
       <div class="form-group"><label>Quem vai</label>
-        <select name="quem" id="quem"><option value="todos">O rebanho todo</option><option value="brincos">Só alguns brincos</option></select></div>
-      <div class="form-group" id="campo-brincos" style="display:none">
+            <select name="quem" id="quem" style="width:100%;padding:10px 12px;border:1.5px solid var(--bg-2);border-radius:8px;font-size:14px;background:var(--surface-2);color:var(--text)"><option value="todos">O rebanho todo</option><option value="brincos">Só alguns brincos</option></select></div>
+          <div class="form-group full" id="campo-brincos" style="display:none; grid-column: 1 / -1;">
   <label>BRINCOS</label>
 
-  <input type="text" id="busca-brinco" placeholder="Buscar brinco..." style="width:100%; padding:8px; margin-bottom:8px; border:1px solid #ddd; border-radius:6px;">
+      <input type="text" id="busca-brinco" placeholder="Buscar brinco..." style="width:100%; padding:10px 12px; margin-bottom:8px; border:1.5px solid var(--bg-2); border-radius:8px; background:var(--surface-2); color:var(--text);">
 
   <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
     <button type="button" id="btn-marcar-todos" style="padding:6px 10px; border-radius:6px;" class="btn btn-outline btn-sm">Marcar todos</button>
@@ -187,16 +187,16 @@
     <span id="contador-brincos" style="font-weight:bold; font-size:12px;">0 selecionados</span>
   </div>
 
-  <div style="border:1px solid var(--border); border-radius:8px; padding:6px; max-height:220px; overflow-y:auto; background:var(--surface);">
+      <div style="border:1.5px solid var(--bg-2); border-radius:8px; padding:6px; max-height:220px; overflow-y:auto; background:var(--surface);">
     {% for a in animais if a.Status == 'Vivo' %}
-    <label class="linha-brinco" style="display:flex; gap:8px; padding:8px 6px; align-items:center; border-bottom:1px solid #f0f0f0; cursor:pointer; font-size:12px;">
+        <label class="linha-brinco" style="display:flex; gap:8px; padding:8px 6px; align-items:center; border-bottom:1px solid var(--bg-2); cursor:pointer; font-size:13px;">
       <input type="checkbox" name="brincos" value="{{ a['Brinco Cor'] }} {{ '%02d' | format(a['Brinco Nº']) if a['Brinco Nº'] is not none else '??' }} #{{ a['ID'] }}" style="width:18px; height:18px;">
       <span>{{ a['Brinco Cor'] }} {{ '%02d' | format(a['Brinco Nº']) if a['Brinco Nº'] is not none else '??' }} ({{ a['Categoria'] or 'Animal' }})</span>
     </label>
     {% endfor %}
   </div>
-</div>
     </div>
+        </div>
     <button class="btn btn-primary" id="btn-mover">Mover</button>
   </form>
 </div>
