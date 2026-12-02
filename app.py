@@ -59,13 +59,13 @@ from routes_animais import *    # noqa: F401, F403
 # v5.6 — Gráficos de crescimento (GMD) do animal
 from routes_pesagem import *    # noqa: F401, F403
 
-# Novos Módulos Avançados (Opções A, B, E, F)
-from routes_avancado_af import bp_avancado_af
-app.register_blueprint(bp_avancado_af)
-
 # Painel Preditivo de Mercado Regional (Triângulo Mineiro - Boi, Novilha, Vaca, Bezerro)
 from routes_mercado_mg import bp_mercado_mg
 app.register_blueprint(bp_mercado_mg)
+
+# Novos Módulos Avançados (Curral Bluetooth & RFID)
+from routes_avancado_af import bp_avancado_af
+app.register_blueprint(bp_avancado_af)
 
 # Módulo Leiteiro Avançado: Expedição e Qualidade do Tanque (LeiGado inspired)
 from routes_tanque_leite import bp_tanque
