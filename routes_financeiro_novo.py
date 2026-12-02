@@ -92,10 +92,9 @@ def _grafico_resultado_por_membro(membros_dict, r_membros):
         for membro in MEMBROS:
             res = r_membros.get(membro, {})
             resultado = res.get("resultado_liquido", 0)
-            if res != 0:  # Só mostra membros com resultado
-                nome = NOMES_MEMBROS.get(membro, membro)
-                labels.append(nome)
-                data.append(res)
+            nome = NOMES_MEMBROS.get(membro, membro)
+            labels.append(nome)
+            data.append(resultado)
 
         if not labels:
             return None
