@@ -131,8 +131,12 @@
         <div class="form-group full" id="grupo-brincos">
           <label>Brincos dos animais — opcional</label>
           <div style="margin-bottom:8px">
-              <input type="text" id="filtro-animais" placeholder="🔍 Buscar animal..." style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border)">
-              <button type="button" class="btn btn-sm btn-outline" onclick="marcarTodos()" style="margin-top:4px">✅ Marcar Todos</button>
+              <input type="text" id="filtro-animais" placeholder="🔍 Buscar brinco..." style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);margin-bottom:6px">
+              <div style="display:flex;align-items:center;gap:12px;font-size:13px;">
+                  <button type="button" class="btn btn-sm btn-outline" onclick="marcarTodos()" style="color:var(--green-700);border-color:var(--green-700);">Marcar todos</button>
+                  <button type="button" class="btn btn-sm btn-outline" onclick="desmarcarTodos()" style="color:var(--text);border-color:var(--border);">Desmarcar todos</button>
+                  <span id="contador-selecionados" style="font-weight:600;color:var(--text-2);">0 selecionados</span>
+              </div>
           </div>
           <div id="lista-brincos" style="max-height:200px;overflow-y:auto;border:1px solid var(--border);padding:8px;border-radius:6px;background:white;">
               {% for _, a in animais.iterrows() %}
@@ -201,6 +205,19 @@
   const filtro = document.getElementById("filtro-animais");
   const lista = document.getElementById("lista-brincos");
   const checkboxes = lista.querySelectorAll('input[type="checkbox"]');
+  const contadorSpan = document.getElementById("contador-selecionados");
+
+  function atualizarContador() {
+    let sel = 0;
+    checkboxes.forEach(cb => { if (cb.checked) sel++; });
+    if (contadorSpan) {
+      contadorSpan.textContent = sel + " selecionado" + (sel === 1 ? "" : "s");
+    }
+  }
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener("change", atualizarContador);
+  });
 
   filtro.addEventListener("input", () => {
     const termo = filtro.value.toLowerCase();
@@ -211,8 +228,24 @@
   });
 
   window.marcarTodos = function() {
-    checkboxes.forEach(cb => { cb.checked = true; });
+    checkboxes.forEach(cb => {
+      if (cb.parentElement.style.display !== "none") {
+        cb.checked = true;
+      }
+    });
+    atualizarContador();
   }
+
+  window.desmarcarTodos = function() {
+    checkboxes.forEach(cb => {
+      if (cb.parentElement.style.display !== "none") {
+        cb.checked = false;
+      }
+    });
+    atualizarContador();
+  }
+
+  atualizarContador();
 
   // Remédio/produto: só para vacinas e vermifugação. Obrigatório ao registrar
   // um manejo novo; ao editar registro antigo pode ficar em branco.
