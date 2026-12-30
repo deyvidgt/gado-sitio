@@ -81,14 +81,14 @@ def _cards_painel(dados, r, extras):
     # Tarefas
     try:
         import tarefas as T
-        ts = T.pendentes(T.carregar(), _agora(), limite_dias=7)
+        ts = T.pendentes(T.carregar(), _agora(), limite_dias=365)
         atrasadas = sum(1 for t in ts if t.get("situacao") == "atrasada")
         status = "urgente" if atrasadas > 0 else ("aviso" if len(ts) > 0 else "ok")
         cards.append({
             "titulo": "Tarefas",
             "icone": "📋",
             "numero": len(ts),
-            "subtexto": "próximas 7 dias",
+            "subtexto": "ativas a fazer",
             "link": "tarefas",
             "alertas": atrasadas,
             "status": status,
@@ -447,7 +447,7 @@ def _cards_extras(dados, r) -> dict:
     import tarefas as T
     out = {"tarefas": [], "repro": []}
     try:
-        out["tarefas"] = T.pendentes(T.carregar(), _agora(), limite_dias=7)
+        out["tarefas"] = T.pendentes(T.carregar(), _agora(), limite_dias=365)
     except Exception as e:
         app.logger.error(f"Painel: tarefas falharam: {e}")
     try:

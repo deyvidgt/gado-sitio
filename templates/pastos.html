@@ -167,19 +167,28 @@
 
 {% if pastos %}
 <div class="card" style="margin-top:16px">
-  <h3>🐄 Mover gado</h3>
-  <form method="post" action="{{ url_for('mover_gado') }}" onsubmit="event.preventDefault(); alert('Gado movido com sucesso!');">
+  <h3>🐄 Mover gado entre pastos</h3>
+  <p class="muted" style="margin-bottom:10px">Selecione o pasto de origem (ou rebanho todo), o pasto de destino, a data e quais brincos ou quantidade vão se movimentar.</p>
+  <form method="post" action="{{ url_for('mover_gado') }}" id="form-mover-gado">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="form-grid">
-      <div class="form-group"><label>Para o pasto</label>
-        <select name="pasto" required>{% for p in pastos %}<option value="{{ p.id }}">{{ p.nome }}</option>{% endfor %}</select></div>
-      <div class="form-group"><label>Data</label><input type="date" name="data" value="{{ hoje }}"></div>
+      <div class="form-group"><label>De qual pasto / origem</label>
+        <select name="origem" id="origem" style="width:100%;padding:10px 12px;border:1.5px solid var(--bg-2);border-radius:8px;font-size:14px;background:var(--surface-2);color:var(--text)">
+          <option value="">(Qualquer / Rebanho geral)</option>
+          {% for p in pastos %}<option value="{{ p.id }}">{{ p.nome }} ({{ p.cab }} cabeças)</option>{% endfor %}
+        </select></div>
+      <div class="form-group"><label>Para o pasto (Destino)*</label>
+        <select name="pasto" required style="width:100%;padding:10px 12px;border:1.5px solid var(--bg-2);border-radius:8px;font-size:14px;background:var(--surface-2);color:var(--text)">
+          <option value="">Selecione o pasto destino...</option>
+          {% for p in pastos %}<option value="{{ p.id }}">{{ p.nome }} ({{ p.cab }} cabeças · {{ '%.1f'|format(p.area) }} ha)</option>{% endfor %}
+        </select></div>
+      <div class="form-group"><label>Data da movimentação</label><input type="date" name="data" value="{{ hoje }}" style="width:100%;padding:10px 12px;border:1.5px solid var(--bg-2);border-radius:8px;font-size:14px;background:var(--surface-2);color:var(--text)"></div>
       <div class="form-group"><label>Quem vai</label>
-            <select name="quem" id="quem" style="width:100%;padding:10px 12px;border:1.5px solid var(--bg-2);border-radius:8px;font-size:14px;background:var(--surface-2);color:var(--text)"><option value="todos">O rebanho todo</option><option value="brincos">Só alguns brincos</option></select></div>
+            <select name="quem" id="quem" style="width:100%;padding:10px 12px;border:1.5px solid var(--bg-2);border-radius:8px;font-size:14px;background:var(--surface-2);color:var(--text)"><option value="todos">O rebanho todo / quantidade</option><option value="brincos">Selecionar brincos específicos</option></select></div>
           <div class="form-group full" id="campo-brincos" style="display:none; grid-column: 1 / -1;">
-  <label>BRINCOS</label>
+  <label>BRINCOS DISPONÍVEIS</label>
 
-      <input type="text" id="busca-brinco" placeholder="Buscar brinco..." style="width:100%; padding:10px 12px; margin-bottom:8px; border:1.5px solid var(--bg-2); border-radius:8px; background:var(--surface-2); color:var(--text);">
+      <input type="text" id="busca-brinco" placeholder="Buscar brinco por número, cor ou categoria..." style="width:100%; padding:10px 12px; margin-bottom:8px; border:1.5px solid var(--bg-2); border-radius:8px; background:var(--surface-2); color:var(--text);">
 
   <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
     <button type="button" id="btn-marcar-todos" style="padding:6px 10px; border-radius:6px;" class="btn btn-outline btn-sm">Marcar todos</button>
@@ -191,15 +200,37 @@
     {% for a in animais if a.Status == 'Vivo' %}
         <label class="linha-brinco" style="display:flex; gap:8px; padding:8px 6px; align-items:center; border-bottom:1px solid var(--bg-2); cursor:pointer; font-size:13px;">
       <input type="checkbox" name="brincos" value="{{ a['Brinco Cor'] }} {{ '%02d' | format(a['Brinco Nº']) if a['Brinco Nº'] is not none else '??' }} #{{ a['ID'] }}" style="width:18px; height:18px;">
-      <span>{{ a['Brinco Cor'] }} {{ '%02d' | format(a['Brinco Nº']) if a['Brinco Nº'] is not none else '??' }} ({{ a['Categoria'] or 'Animal' }})</span>
+      <span>🏷️ {{ a['Brinco Cor'] }} {{ '%02d' | format(a['Brinco Nº']) if a['Brinco Nº'] is not none else '??' }} — Categoria: {{ a['Categoria'] or 'Animal' }}</span>
     </label>
     {% endfor %}
   </div>
     </div>
         </div>
-    <button class="btn btn-primary" id="btn-mover">Mover</button>
+    <button type="submit" class="btn btn-primary" id="btn-mover" style="margin-top:10px;">💾 Confirmar e Registrar Movimentação</button>
   </form>
 </div>
+{% endif %}
+
+<script>
+  // Mover gado envio real com validação de destino
+  document.getElementById("form-mover-gado")?.addEventListener("submit", e => {
+    const pastoDestino = document.querySelector('select[name="pasto"]').value;
+    if (!pastoDestino) {
+      e.preventDefault();
+      alert("Selecione o pasto de destino.");
+      return;
+    }
+    const quemVal = document.getElementById("quem")?.value;
+    if (quemVal === "brincos") {
+      const selected = Array.from(document.querySelectorAll('input[name="brincos"]:checked'));
+      if (selected.length === 0) {
+        e.preventDefault();
+        alert("Selecione pelo menos 1 brinco para mover.");
+        return;
+      }
+    }
+  });
+</script>
 
 <script>
   // Toggle quem vai - mostra a lista quando for "Só alguns brincos"
@@ -214,16 +245,21 @@
   quem?.addEventListener("change", atualizarCampoBrincos);
   atualizarCampoBrincos();
 
-  // Mover gado sem recarregar
+  // Mover gado envio real com AJAX e feedback claro
   document.getElementById("btn-mover")?.addEventListener("click", e => {
     e.preventDefault();
-    const form = e.target.closest("form");
+    const form = document.getElementById("form-mover-gado");
+    const pastoDestino = form.querySelector('select[name="pasto"]').value;
+    if (!pastoDestino) {
+      alert("Selecione o pasto de destino.");
+      return;
+    }
     const formData = new FormData(form);
 
     if (formData.get("quem") === "brincos") {
       const selected = Array.from(document.querySelectorAll('input[name="brincos"]:checked')).map(cb => cb.value);
       if (selected.length === 0) {
-        alert("Selecione pelo menos 1 brinco");
+        alert("Selecione pelo menos 1 brinco para mover.");
         return;
       }
       formData.set("brincos", selected.join(","));
@@ -232,10 +268,10 @@
     fetch(form.action, { method: "POST", body: formData })
       .then(response => {
         if (response.ok) {
-          alert("Gado movido com sucesso!");
+          alert("🐄 Movimentação de gado registrada com sucesso!");
           location.reload();
         } else {
-          alert("Erro ao mover gado.");
+          alert("Erro ao registrar movimentação de gado.");
         }
       });
   });
