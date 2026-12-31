@@ -105,6 +105,15 @@ def _grafico_resultado_por_membro(membros_dict, r_membros):
         return None
 
 
+def membros_para_financeiro(membros_dict, dados):
+    """Garante os resultados por membro mesmo quando o cache ainda está vazio."""
+    if membros_dict:
+        return membros_dict
+    return calcular_todos_membros(
+        dados["Vendas"], dados["Compras"], dados["Gastos"], dados["Manejo"]
+    )
+
+
 def _tabela_status_membros(r_membros, estoque_membros):
     """Tabela com cores: Estoque, Resultado, Capital, Índices por membro.
 
@@ -152,7 +161,7 @@ def financeiro():
     membros_dict = _get_membros_cache()
 
     # Fonte única: o mesmo resultado usado pelo Dashboard, Resultado e Relatórios.
-    r_membros = membros_dict
+    r_membros = membros_para_financeiro(membros_dict, dados)
     estoque_membros = calcular_estoque_por_membro(
         dados["Compras"], dados["Vendas"], dados["Manejo"]
     )
