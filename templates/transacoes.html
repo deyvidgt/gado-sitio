@@ -20,6 +20,16 @@
   .trans-table th, .trans-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
   .trans-table th { background: var(--bg-2); font-weight: 600; color: var(--text-2); }
   .trans-table tr:hover { background: var(--bg-2); }
+  @media (max-width: 700px) {
+    .trans-table-wrap { overflow: visible; border: 0; box-shadow: none; background: transparent; }
+    .trans-table, .trans-table tbody, .trans-table tr, .trans-table td { display: block; width: 100%; white-space: normal; }
+    .trans-table thead { display: none; }
+    .trans-table tr { margin-bottom: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+    .trans-table td { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border: 0; }
+    .trans-table td::before { content: attr(data-label); font-weight: 600; color: var(--text-3); }
+    .trans-table td:last-child { justify-content: flex-end; }
+    .trans-table td:last-child::before { display: none; }
+  }
 
   .acoes-topo { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
 </style>
@@ -113,24 +123,24 @@
     <tbody>
       {% for t in transacoes %}
       <tr>
-        <td>
+        <td data-label="Tipo">
           <span class="badge-tipo badge-{{ t.tipo_cor }}">{{ t.tipo }}</span>
         </td>
-        <td>{{ t.data }}</td>
-        <td><b>{{ t.qtd_cabecas }}</b></td>
-        <td><b>{{ fmt_brl(t.valor_total) }}</b></td>
-        <td>{{ fmt_brl(t.valor_cabeca) }}</td>
+        <td data-label="Data">{{ t.data }}</td>
+        <td data-label="Qtd. cabeças"><b>{{ t.qtd_cabecas }}</b></td>
+        <td data-label="Valor total"><b>{{ fmt_brl(t.valor_total) }}</b></td>
+        <td data-label="Valor/cabeça">{{ fmt_brl(t.valor_cabeca) }}</td>
         {% for m in MEMBROS %}
-        <td>{{ t.cotas.get(m, 0) }}</td>
+        <td data-label="Qtd. {{ NOMES.get(m, m) }}">{{ t.cotas.get(m, 0) }}</td>
         {% endfor %}
-        <td>
+        <td data-label="Descrição">
           {% if t.tipo == 'COMPRA' %}
             {{ t.descricao | safe_text }} {% if t.registrado_por %}<small class="muted">({{ t.registrado_por | safe_text }})</small>{% endif %}
           {% else %}
             {{ t.descricao | safe_text }} {% if t.brincos %}<br><small class="muted">🏷️ Brincos: {{ t.brincos | safe_text }}</small>{% endif %}
           {% endif %}
         </td>
-        <td style="text-align: right">
+        <td data-label="Ações" style="text-align: right">
           <a href="{{ t.editar_url }}" class="btn btn-outline btn-sm" title="Editar">✏️</a>
         </td>
       </tr>

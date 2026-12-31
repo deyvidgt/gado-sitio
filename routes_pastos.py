@@ -40,6 +40,28 @@ def _capacidade_ua_ha() -> float:
         return 0.0
 
 
+def validar_movimentacao_pasto(origem: str, destino: str, destinos_ativos: set[str]):
+    """Valida os campos de origem/destino sem alterar dados."""
+    origem = (origem or "").strip()
+    destino = (destino or "").strip()
+    if destino not in destinos_ativos:
+        raise ValueError("Selecione um pasto de destino ativo.")
+    if origem and origem == destino:
+        raise ValueError("A origem e o destino não podem ser o mesmo pasto.")
+
+
+def resumo_movimentacao(pastos: list[dict], capacidade: float | None = None) -> list[dict]:
+    """Normaliza o resumo operacional usado pelo formulário de movimentação."""
+    return [{
+        "id": p.get("id"),
+        "nome": p.get("nome", ""),
+        "cab": int(p.get("cab") or 0),
+        "nivel": p.get("nivel"),
+        "lotado": p.get("nivel") == "lotado",
+        "brincos": [a.get("brinco", "") for a in (p.get("animais_dados") or []) if a.get("brinco")],
+    } for p in pastos]
+
+
 def _grafico_ocupacao_pastos(df_pastos, df_animais, df_manejo):
     """Gráfico barras: Ocupação por pasto (UA/ha vs capacidade ideal).
 
@@ -170,6 +192,7 @@ def pastos():
         })
 
     return render_template("pastos.html", pastos=lista, sem_pasto=sit[None],
+                           resumo_movimentacao=resumo_movimentacao(lista, capacidade),
                            capacidade=capacidade, composicao=A.composicao(df_a, estoque),
                            animais=df_a.to_dict("records"),
                            grafico_ocupacao=_grafico_ocupacao_pastos(df_p, df_a, dados["Manejo"]),
@@ -296,9 +319,16 @@ def mover_gado():
     _validar_csrf()
     f = request.form
     dados = _get_dados_cache()
+    destinos_ativos = set(PA.ativos(PA.carregar())["ID"])
+    try:
+        validar_movimentacao_pasto(f.get("origem"), f.get("pasto"), destinos_ativos)
+    except ValueError as e:
+        flash(str(e), "error")
+        return redirect(url_for("pastos"))
     refs = None
     if f.get("quem") != "todos":
-        refs, erros = A.resolver_texto(f.get("brincos", ""))
+        brincos = ",".join(f.getlist("brincos"))
+        refs, erros = A.resolver_texto(brincos)
         if erros or not refs:
             flash("; ".join(erros) or "Diga quais brincos vão mudar de pasto.", "error")
             return redirect(url_for("pastos"))

@@ -206,32 +206,51 @@
   </div>
     </div>
         </div>
+    <div id="resumo-movimentacao" aria-live="polite" style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-2)">
+      <b>Resumo da movimentação</b><div id="resumo-movimentacao-text" class="muted">Escolha a origem, o destino e os animais.</div>
+    </div>
     <button type="submit" class="btn btn-primary" id="btn-mover" style="margin-top:10px;">💾 Confirmar e Registrar Movimentação</button>
   </form>
 </div>
 
 <script>
-  // Mover gado envio real com validação de destino
-  document.getElementById("form-mover-gado")?.addEventListener("submit", e => {
-    const pastoDestino = document.querySelector('select[name="pasto"]').value;
-    if (!pastoDestino) {
-      e.preventDefault();
-      alert("Selecione o pasto de destino.");
+  const dadosPastosMov = {{ resumo_movimentacao | tojson | safe }};
+  const formMover = document.getElementById("form-mover-gado");
+  const resumoMov = document.getElementById("resumo-movimentacao-text");
+  const origemMov = document.getElementById("origem");
+  const destinoMov = formMover?.querySelector('select[name="pasto"]');
+  const quemMov = document.getElementById("quem");
+
+  function atualizarResumoMovimentacao() {
+    if (!resumoMov) return;
+    const origem = dadosPastosMov.find(p => p.id === origemMov?.value);
+    const destino = dadosPastosMov.find(p => p.id === destinoMov?.value);
+    const selecionados = Array.from(document.querySelectorAll('input[name="brincos"]:checked'));
+    const quantidade = quemMov?.value === "brincos" ? selecionados.length : (origem?.cab || 0);
+    if (!destinoMov?.value) {
+      resumoMov.textContent = "Escolha o pasto de destino.";
       return;
     }
-    const quemVal = document.getElementById("quem")?.value;
-    if (quemVal === "brincos") {
-      const selected = Array.from(document.querySelectorAll('input[name="brincos"]:checked'));
-      if (selected.length === 0) {
-        e.preventDefault();
-        alert("Selecione pelo menos 1 brinco para mover.");
-        return;
-      }
-    }
-  });
-</script>
+    const avisos = [];
+    if (destino?.lotado) avisos.push("⚠️ destino lotado");
+    resumoMov.textContent = `${quantidade} animal(is): ${origem?.nome || "rebanho geral"} → ${destino.nome}` +
+      (selecionados.length ? ` · ${selecionados.map(c => c.value.split(" #")[0]).join(", ")}` : "") +
+      (avisos.length ? ` · ${avisos.join(" · ")}` : "");
+  }
 
-<script>
+  [origemMov, destinoMov, quemMov].forEach(campo => campo?.addEventListener("change", atualizarResumoMovimentacao));
+  document.querySelectorAll('input[name="brincos"]').forEach(c => c.addEventListener("change", atualizarResumoMovimentacao));
+  formMover?.addEventListener("submit", e => {
+    const selecionados = document.querySelectorAll('input[name="brincos"]:checked');
+    if (!destinoMov?.value || (quemMov?.value === "brincos" && !selecionados.length)) {
+      e.preventDefault();
+      alert(!destinoMov?.value ? "Selecione o pasto de destino." : "Selecione pelo menos 1 brinco para mover.");
+      return;
+    }
+    if (!window.confirm(`Confirmar? ${resumoMov.textContent}`)) e.preventDefault();
+  });
+  atualizarResumoMovimentacao();
+
   // Toggle quem vai - mostra a lista quando for "Só alguns brincos"
   const quem = document.getElementById("quem");
   const campoBrincos = document.getElementById("campo-brincos");
@@ -243,37 +262,6 @@
   }
   quem?.addEventListener("change", atualizarCampoBrincos);
   atualizarCampoBrincos();
-
-  // Mover gado envio real com AJAX e feedback claro
-  document.getElementById("btn-mover")?.addEventListener("click", e => {
-    e.preventDefault();
-    const form = document.getElementById("form-mover-gado");
-    const pastoDestino = form.querySelector('select[name="pasto"]').value;
-    if (!pastoDestino) {
-      alert("Selecione o pasto de destino.");
-      return;
-    }
-    const formData = new FormData(form);
-
-    if (formData.get("quem") === "brincos") {
-      const selected = Array.from(document.querySelectorAll('input[name="brincos"]:checked')).map(cb => cb.value);
-      if (selected.length === 0) {
-        alert("Selecione pelo menos 1 brinco para mover.");
-        return;
-      }
-      formData.set("brincos", selected.join(","));
-    }
-
-    fetch(form.action, { method: "POST", body: formData })
-      .then(response => {
-        if (response.ok) {
-          alert("🐄 Movimentação de gado registrada com sucesso!");
-          location.reload();
-        } else {
-          alert("Erro ao registrar movimentação de gado.");
-        }
-      });
-  });
 
   // Busca + Marcar todos + contador
   const busca = document.getElementById("busca-brinco");
